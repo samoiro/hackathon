@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Alert, App, Button, Card, Spin } from 'antd'
-import { LuMapPin, LuRefreshCw, LuStore } from 'react-icons/lu'
+import { LuChevronDown, LuPencil, LuRefreshCw, LuStore } from 'react-icons/lu'
 import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import AreaStatus from '@/components/dashboard/AreaStatus'
@@ -9,7 +9,6 @@ import EventsSection from '@/components/dashboard/EventsSection'
 import EvidenceSection from '@/components/dashboard/EvidenceSection'
 import PriceSection from '@/components/dashboard/PriceSection'
 import SupportPrograms from '@/components/dashboard/SupportPrograms'
-import TodayChecklist from '@/components/dashboard/TodayChecklist'
 import TodayChecklistBar from '@/components/dashboard/TodayChecklistBar'
 import SectionTabs from '@/components/dashboard/SectionTabs'
 import TodoProvider from '@/components/dashboard/TodoProvider'
@@ -23,6 +22,7 @@ import {
 } from '@/lib/api/analysis'
 import type { AnalysisRequest, SuggestionResponse } from '@/lib/api/generated'
 import { searchAddresses } from '@/lib/kakao/maps'
+import { readLastBriefing } from '@/lib/dashboard/todos'
 import { loadOnboardingDraft } from '@/lib/onboarding/draft'
 import type { InterestItems } from '@/types/search'
 import type { TodoTag } from '@/types/todo'
@@ -39,11 +39,8 @@ export default function DashboardPage() {
   const [params] = useSearchParams()
   const navigate = useNavigate()
   const client = useQueryClient()
-  const id =
-    params.get('id') ?? client.getQueryData<string>(['last-briefing']) ?? ''
+  const id = params.get('id') ?? readLastBriefing()
   const query = useAnalysis(id, true)
-  const [resetOpen, setResetOpen] = useState(false)
-  const [areaOpen, setAreaOpen] = useState(false)
   const analysis = query.data
   const briefing = analysis?.briefing
   const store = analysis?.store
@@ -53,6 +50,7 @@ export default function DashboardPage() {
   // 저장된 주소가 이 분석의 가게 주소와 같을 때만 쓰고, 다르면(다른 가게를 입력한 뒤 예전 브리핑을 연 경우) 카카오 주소 검색으로 찾는다
   // shortcut: 분석 응답(StoreSummary)에 latitude·longitude가 생기면 그 값만 쓰고 이 저장값·주소 검색은 지운다
   const [saved] = useState(() => loadOnboardingDraft()?.location?.address)
+  const [storeSheetOpen, setStoreSheetOpen] = useState(false)
   const savedAddress =
     saved && normalizeRoad(saved.road) === normalizeRoad(road)
       ? saved
@@ -109,40 +107,13 @@ export default function DashboardPage() {
       wide
       className="flex flex-col gap-4 lg:gap-6"
       showSettingsCoach
-      // 매일 아침 다시 누르는 버튼: 지금 가게 정보·품목으로 오늘 기준 브리핑을 새로 받는다
-      headerActions={
-        store && (
-          <Button
-            size="small"
-            aria-label="오늘 기준으로 다시 받기"
-            title={
-              address
-                ? '오늘 기준으로 다시 받기'
-                : '가게 위치를 확인하는 중이에요'
-            }
-            icon={<LuRefreshCw aria-hidden />}
-            loading={start.isPending}
-            disabled={!address}
-            className="max-lg:size-11"
-            onClick={() =>
-              restart({ raw: store.ingredients, sub: store.supplies })
-            }
-          />
-        )
-      }
       // 헤더 가게 정보(피그마 BI-PC-03): 구분선 · 가게 아이콘 · 이름 · 위치와 업종, 그 옆에 가게 정보 수정 버튼
       headerContext={
         store && (
           <div className="flex min-w-0 items-center gap-2 lg:gap-5">
-            <span
-              aria-hidden
-              className="h-6 w-px shrink-0 bg-divider max-lg:hidden"
-            />
-            <p className="flex min-w-0 items-center gap-2">
-              <LuStore
-                aria-hidden
-                className="size-[18px] shrink-0 max-sm:hidden"
-              />
+            <span aria-hidden className="h-6 w-px shrink-0 bg-divider" />
+            <p className="flex min-w-0 items-center gap-2 max-lg:hidden">
+              <LuStore aria-hidden className="size-[18px] shrink-0" />
               {/* 좁은 화면 + 큰 글자에서는 말줄임. 전체 이름은 마우스를 올리면 보인다 */}
               <span
                 title={store.name}
@@ -150,7 +121,7 @@ export default function DashboardPage() {
               >
                 {store.name}
               </span>
-              <span className="truncate text-caption text-muted max-lg:hidden">
+              <span className="truncate text-caption text-muted">
                 {[
                   store.areaLabel,
                   store.industry.name,
@@ -160,51 +131,77 @@ export default function DashboardPage() {
                   .join(' · ')}
               </span>
             </p>
-            {/* 모바일은 지역 현황을 아래 시트로 연다 (BI-MO-03-2) */}
+            {/* 입력 화면에 지난 입력과 '지난 브리핑 보기'가 남아 있어 확인 창 없이 바로 간다 */}
             <Button
               size="small"
-              aria-label="지역 현황"
-              aria-haspopup="dialog"
-              icon={<LuMapPin aria-hidden />}
-              className="shrink-0 lg:hidden"
-              onClick={() => setAreaOpen(true)}
-            />
-            <Button
-              size="small"
-              aria-haspopup="dialog"
-              className="shrink-0"
-              onClick={() => setResetOpen(true)}
+              className="shrink-0 max-lg:hidden"
+              onClick={() => navigate('/')}
             >
-              <span className="max-lg:hidden">가게 정보 수정</span>
-              <span className="lg:hidden">수정</span>
+              가게 정보 수정
+            </Button>
+            {/* 모바일 헤더는 로고 · 가게 · 설정만 둔다. 가게 이름을 누르면 가게 동작 시트가 열린다 */}
+            <Button
+              type="text"
+              size="small"
+              title={store.name}
+              aria-haspopup="dialog"
+              icon={<LuChevronDown aria-hidden />}
+              iconPlacement="end"
+              className="max-w-full min-w-0 lg:hidden"
+              onClick={() => setStoreSheetOpen(true)}
+            >
+              <span className="min-w-0 truncate text-body-strong">
+                {store.name}
+              </span>
             </Button>
           </div>
         )
       }
     >
-      {/* 가게 정보를 바꾸면 지금 브리핑이 맞지 않게 되므로, 처음 화면으로 돌아가기 전에 한 번 묻는다 */}
-      <ResponsiveDialog
-        open={resetOpen}
-        onClose={() => setResetOpen(false)}
-        title="가게 정보를 수정할까요?"
-        width={440}
-        footer={
-          <>
-            <Button onClick={() => setResetOpen(false)}>아니요</Button>
-            <Button type="primary" onClick={() => navigate('/')}>
-              처음으로 돌아가기
+      {store && (
+        <ResponsiveDialog
+          open={storeSheetOpen}
+          onClose={() => setStoreSheetOpen(false)}
+          title={store.name}
+        >
+          {/* 모바일 헤더에서 뺀 위치·업종·품목을 여기서 보여준다 */}
+          <p className="text-caption text-muted">
+            {[
+              store.areaLabel,
+              store.industry.name,
+              `품목 ${store.ingredients.length + store.supplies.length}개`,
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+          </p>
+          <div className="mt-4 flex flex-col gap-2">
+            {/* 입력 화면에 지난 입력과 '지난 브리핑 보기'가 남아 있어 확인 창 없이 바로 간다 */}
+            <Button
+              block
+              icon={<LuPencil aria-hidden />}
+              onClick={() => navigate('/')}
+            >
+              가게 정보 수정
             </Button>
-          </>
-        }
-      >
-        <p className="text-body">
-          지금 보고 있는 브리핑 결과는 초기화되고, 가게 정보 입력 화면으로
-          돌아가요. 정보를 고친 뒤 브리핑을 다시 받을 수 있어요.
-        </p>
-      </ResponsiveDialog>
+            <Button
+              block
+              icon={<LuRefreshCw aria-hidden />}
+              loading={start.isPending}
+              disabled={!address}
+              onClick={() => {
+                setStoreSheetOpen(false)
+                restart({ raw: store.ingredients, sub: store.supplies })
+              }}
+            >
+              오늘 기준으로 다시 받기
+            </Button>
+          </div>
+        </ResponsiveDialog>
+      )}
       {analysis && briefing ? (
         <TodoProvider
           key={id}
+          analysisId={id}
           initial={briefing.suggestions
             .filter(
               (item) => item.recommended && !excluded.includes(item.cardKey),
@@ -218,56 +215,55 @@ export default function DashboardPage() {
               dueDate: item.dueDate,
             }))}
         >
-          <DashboardHero analysis={analysis} briefing={briefing} />
-          {/* 두 칸(855:400)은 1280px부터. 그보다 좁으면 오른쪽 칸이 너무 좁아져 한 줄로 쌓는다 */}
-          <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:gap-6 xl:grid-cols-[minmax(0,855fr)_minmax(0,400fr)]">
-            <div className="flex flex-col gap-4 lg:gap-6">
-              <SectionTabs />
-              <EventsSection
-                id={id}
-                briefing={briefing}
-                eventSearch={analysis.eventSearch}
-              />
-              <PriceSection
-                analysis={analysis}
-                briefing={briefing}
-                onSave={restart}
-                saving={start.isPending || addressLookup.isFetching}
-                saveFailed={
-                  start.isError || (!address && !addressLookup.isFetching)
-                }
-              />
-            </div>
-            <div className="flex flex-col gap-4 lg:gap-6">
-              <div className="max-lg:hidden">
-                <TodayChecklist analysisId={id} />
+          <DashboardHero
+            analysis={analysis}
+            briefing={briefing}
+            // 매일 아침 다시 누르는 버튼: 지금 가게 정보·품목으로 오늘 기준 브리핑을 새로 받는다
+            refresh={
+              store
+                ? {
+                    onClick: () =>
+                      restart({ raw: store.ingredients, sub: store.supplies }),
+                    loading: start.isPending,
+                    disabled: !address,
+                  }
+                : undefined
+            }
+          />
+          {/* 두 칸(855:400)은 내용 너비 70rem(1120)부터. 화면 너비가 아니라 남은 너비로 정해서, 오늘 확인할 일 패널을 펼치면 한 줄로 쌓인다 */}
+          <div className="@container">
+            {/* 두 칸 위에 걸쳐 두어야 스크롤하는 동안 위에 붙어 있다(sticky는 부모 높이만큼만 따라온다) */}
+            <SectionTabs />
+            <div className="mt-2 grid lg:mt-4 grid-cols-[minmax(0,1fr)] items-start gap-4 lg:gap-6 @min-[70rem]:grid-cols-[minmax(0,855fr)_minmax(0,400fr)]">
+              <div className="flex flex-col gap-4 lg:gap-6">
+                <EventsSection
+                  id={id}
+                  briefing={briefing}
+                  eventSearch={analysis.eventSearch}
+                />
+                <PriceSection
+                  analysis={analysis}
+                  briefing={briefing}
+                  onSave={restart}
+                  saving={start.isPending || addressLookup.isFetching}
+                  saveFailed={
+                    start.isError || (!address && !addressLookup.isFetching)
+                  }
+                />
               </div>
-              <div className="max-lg:hidden">
+              <div className="flex flex-col gap-4 lg:gap-6">
                 <AreaStatus
                   label={store?.areaLabel || store?.gu || ''}
                   address={address}
                   events={briefing.events}
                   weather={briefing.weather}
                 />
+                <SupportPrograms />
               </div>
-              <SupportPrograms />
             </div>
           </div>
           <EvidenceSection sources={briefing.sources} />
           <TodayChecklistBar analysisId={id} />
-          <ResponsiveDialog
-            open={areaOpen}
-            onClose={() => setAreaOpen(false)}
-            title="지금 이 지역은 어떤가요?"
-          >
-            <AreaStatus
-              sheet
-              label={store?.areaLabel || store?.gu || ''}
-              address={address}
-              events={briefing.events}
-              weather={briefing.weather}
-            />
-          </ResponsiveDialog>
         </TodoProvider>
       ) : (
         <>
@@ -284,7 +280,7 @@ export default function DashboardPage() {
                 showIcon
                 title="브리핑을 불러오지 못했어요."
                 action={
-                  <Button onClick={() => void query.refetch()}>
+                  <Button size="small" onClick={() => void query.refetch()}>
                     다시 시도
                   </Button>
                 }

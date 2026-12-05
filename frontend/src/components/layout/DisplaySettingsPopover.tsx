@@ -217,7 +217,6 @@ export default function DisplaySettingsPopover({
       aria-describedby={coachVisible ? coachId : undefined}
       title="글자·화면 설정"
       icon={<DisplaySettingsGlyph />}
-      className="max-lg:size-11"
       onClick={() => {
         dismissCoach()
         if (mobile) setOpen(true)

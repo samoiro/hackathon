@@ -6,20 +6,15 @@ import AppHeader from '@/components/layout/AppHeader'
 // 탭 제목은 index.html의 서비스 이름으로 고정한다. 앱 안에서 이동했을 때는 본문으로 포커스를 옮긴다 (첫 진입·뒤로 가기는 그대로)
 export default function AppLayout({
   headerContext,
-  headerActions,
   showSettingsCoach,
   wide = false,
-  width,
   className = '',
   children,
 }: {
   headerContext?: ReactNode
-  headerActions?: ReactNode
   showSettingsCoach?: boolean
   // 대시보드처럼 정보가 많은 화면은 헤더·본문·푸터를 1280(좌우 80 포함 1440)으로 넓힌다
   wide?: boolean
-  // 본문만 더 좁게 쓸 때 (브리핑 카드 등)
-  width?: string
   className?: string
   children: ReactNode
 }) {
@@ -28,12 +23,16 @@ export default function AppLayout({
   const { pathname } = useLocation()
   const mainRef = useRef<HTMLElement>(null)
 
+  // 새 화면은 맨 위(헤더 포함)에서 바로 시작한다. focus()가 본문으로 부드럽게 스크롤하며 헤더를 밀어 올리지 않게 막는다
   useEffect(() => {
-    if (navigationType !== 'POP') mainRef.current?.focus()
+    if (navigationType === 'POP') return
+    window.scrollTo({ top: 0, behavior: 'instant' })
+    mainRef.current?.focus({ preventScroll: true })
   }, [pathname, navigationType])
 
   return (
-    <>
+    // 내용이 짧아도 푸터가 화면 맨 아래에 붙도록 본문이 남은 높이를 채운다
+    <div className="flex min-h-dvh flex-col">
       {/* 본문 바로가기(WCAG 2.4.1): 평소엔 숨어 있고 Tab으로 처음 들어올 때만 왼쪽 위에 보인다 */}
       <a
         href="#main"
@@ -43,7 +42,6 @@ export default function AppLayout({
       </a>
       <AppHeader
         context={headerContext}
-        actions={headerActions}
         showSettingsCoach={showSettingsCoach}
         width={chromeWidth}
       />
@@ -52,7 +50,7 @@ export default function AppLayout({
         id="main"
         ref={mainRef}
         tabIndex={-1}
-        className={`mx-auto ${width ?? chromeWidth} px-4 pt-4 pb-16 focus:outline-none lg:px-20 lg:pt-8 ${className}`}
+        className={`mx-auto w-full grow ${chromeWidth} px-4 pt-4 pb-16 focus:outline-none lg:px-20 lg:pt-8 ${className}`}
       >
         {children}
       </main>
@@ -69,14 +67,14 @@ export default function AppLayout({
                 사모이로 팀 · Samoiro AI Hackathon 2026
               </span>
             </p>
-            <p className="flex items-center gap-1.5 self-start">
+            <p className="flex items-center gap-2 self-start">
               <LuClock3 aria-hidden />
               매일 오전 7시 브리핑
             </p>
           </div>
           {/* 전기안전체·서울시 데이터는 공공누리 1유형이라 출처 표시가 이용 조건이다 */}
           <dl className="mt-4 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 border-t border-divider pt-4">
-            <dt className="flex items-center gap-1.5 font-semibold">
+            <dt className="flex items-center gap-2 font-semibold">
               <LuDatabase aria-hidden />
               데이터
             </dt>
@@ -85,7 +83,7 @@ export default function AppLayout({
               한국농수산식품유통공사(농수산물 가격) · 중소벤처기업부(지원사업
               공고)
             </dd>
-            <dt className="flex items-center gap-1.5 font-semibold">
+            <dt className="flex items-center gap-2 font-semibold">
               <LuType aria-hidden />
               서체
             </dt>
@@ -97,6 +95,6 @@ export default function AppLayout({
           <p className="mt-4">© 2026 사모이로 팀</p>
         </div>
       </footer>
-    </>
+    </div>
   )
 }

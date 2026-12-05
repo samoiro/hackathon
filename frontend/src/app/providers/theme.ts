@@ -59,7 +59,8 @@ const darkColors = {
 
 export const FONT_SCALE = { normal: 1, large: 1.125, xlarge: 1.25 } as const
 
-// 글자 크기 설정은 글자와 함께 버튼·입력 높이도 같은 비율로 키운다. mobile은 카드 안쪽 여백(24 → 20)만 바꾼다
+// 글자 크기 설정은 글자와 함께 버튼·입력 높이도 같은 비율로 키운다.
+// mobile은 카드 안쪽 여백(24 → 20)과 작은 버튼 높이(36 → 44, 손가락 최소 영역)를 바꾼다
 export function getAppTheme(
   dark: boolean,
   scale: number,
@@ -82,9 +83,9 @@ export function getAppTheme(
       lineHeight: 26 / 16,
       fontWeightStrong: 600,
 
-      // 높이 규칙: 버튼·입력 48, 작은 버튼 36, 큰 버튼 56
+      // 높이 규칙: 버튼·입력 48, 작은 버튼 36(모바일 44), 큰 버튼 56
       controlHeight: px(48),
-      controlHeightSM: px(36),
+      controlHeightSM: px(mobile ? 44 : 36),
       controlHeightLG: px(56),
       // 모서리 규칙: 입력·버튼 12, 카드 16, 태그·체크박스 8
       borderRadius: 12,
@@ -99,6 +100,9 @@ export function getAppTheme(
         fontWeight: 600,
         // 작은 버튼(S·36)은 글자 14
         contentFontSizeSM: px(14),
+        // antd는 S에 borderRadiusSM(8), L에 borderRadiusLG(16)을 써서 크기마다 모서리가 달라진다. 버튼은 모두 12
+        borderRadiusSM: 12,
+        borderRadiusLG: 12,
         defaultBorderColor: dark ? '#e8e8ea' : '#241a0d',
         defaultHoverBorderColor: dark ? '#e8e8ea' : '#241a0d',
         defaultHoverColor: dark ? '#e8e8ea' : '#241a0d',

@@ -1,7 +1,6 @@
-import { useQuery } from '@tanstack/react-query'
 import { Alert, Button, Card, Spin, Tag } from 'antd'
 import dayjs from 'dayjs'
-import { supportPrograms } from '@/lib/api/generated'
+import { useSupportPrograms } from '@/lib/api/supportPrograms'
 import { useEffect, useRef, useState } from 'react'
 import {
   LuCalendar,
@@ -42,12 +41,7 @@ const dDay = (deadline: string) => {
 }
 
 export default function SupportPrograms() {
-  const query = useQuery({
-    queryKey: ['support-programs'],
-    queryFn: async ({ signal }) =>
-      (await supportPrograms({ signal, throwOnError: true })).data,
-    retry: false,
-  })
+  const query = useSupportPrograms()
   const programs = query.data?.items ?? []
   const empty = programs.length === 0
   const listRef = useRef<HTMLUListElement>(null)
@@ -88,7 +82,7 @@ export default function SupportPrograms() {
   }
 
   return (
-    <Card>
+    <Card id="support">
       <section
         aria-labelledby="support-heading"
         aria-roledescription={mobile ? '캐러셀' : undefined}

@@ -1,10 +1,9 @@
-import { App, Button, Card, Checkbox, Popconfirm, Tag } from 'antd'
+import { App, Button, Checkbox, Popconfirm, Tag } from 'antd'
 import { useId, useState } from 'react'
 import { LuBan, LuCheck, LuChevronDown, LuChevronUp, LuX } from 'react-icons/lu'
-import WaveProgress from '@/components/common/WaveProgress'
 import DueBadge from '@/components/dashboard/DueBadge'
 import { useSuggestionFeedback } from '@/lib/api/analysis'
-import { TODO_LIMIT, useTodos } from '@/lib/dashboard/todos'
+import { useTodos } from '@/lib/dashboard/todos'
 import type { Todo } from '@/types/todo'
 
 // AI 추천(강추) 한 줄: 이유 · 준비 기한 · 이미 했어요 · 해당 없어요.
@@ -135,67 +134,25 @@ function AddedItem({ todo }: { todo: Todo }) {
   )
 }
 
-function GroupHeading({ title, note }: { title: string; note: string }) {
-  return (
-    <div className="mt-4">
-      <h3 className="text-body-strong">{title}</h3>
-      <p className="text-tag text-muted">{note}</p>
-    </div>
-  )
+function GroupHeading({ title }: { title: string }) {
+  return <h3 className="mt-4 text-body-strong first:mt-0">{title}</h3>
 }
 
 // 오늘 확인할 일(피드백 반영안): AI 추천 · 직접 추가 · 완료한 일(접힘) 세 묶음.
-// sheet: 모바일 아래 시트(BI-MO-03-1) 안에 넣을 때. 제목은 시트가 보여주므로 카드와 제목 줄을 뺀다
-export default function TodayChecklist({
-  analysisId,
-  sheet = false,
-}: {
-  analysisId: string
-  sheet?: boolean
-}) {
+// 제목·진행률은 감싸는 위젯(TodayChecklistBar)이 보여주므로 목록만 그린다
+export default function TodayChecklist({ analysisId }: { analysisId: string }) {
   const { todos, toggleDone } = useTodos()
-  const headingId = useId()
   const doneListId = useId()
   const [doneOpen, setDoneOpen] = useState(false)
   const strong = todos.filter((todo) => todo.strong && !todo.done)
   const added = todos.filter((todo) => !todo.strong && !todo.done)
   const done = todos.filter((todo) => todo.done)
-  const remaining = strong.length + added.length
 
-  const content = (
+  return (
     <>
-      {sheet ? (
-        <p className="text-caption text-muted">
-          {done.length} / {todos.length} 완료 · AI 추천 {strong.length} · 직접
-          추가 {added.length}
-        </p>
-      ) : (
-        <div className="flex items-center gap-2">
-          <h2 id={headingId} className="text-card">
-            오늘 확인할 일
-          </h2>
-          {remaining > 0 && <Tag color="warning">{remaining}건 남음</Tag>}
-          <span className="ml-auto whitespace-nowrap text-caption">
-            <span className="font-semibold">
-              {done.length} / {todos.length}
-            </span>{' '}
-            <span className="text-muted">완료</span>
-          </span>
-        </div>
-      )}
-      <WaveProgress
-        percent={todos.length ? (done.length / todos.length) * 100 : 0}
-        showInfo={false}
-        strokeColor="var(--color-aurora-500)"
-        aria-label="오늘 할 일 진행률"
-      />
-
       {strong.length > 0 && (
         <>
-          <GroupHeading
-            title={`AI 추천 · ${strong.length}`}
-            note="근거가 많은 일 3개를 먼저 담아 뒀어요"
-          />
+          <GroupHeading title={`AI 추천 · ${strong.length}`} />
           <ul className="flex flex-col divide-y divide-divider">
             {strong.map((todo) => (
               <StrongItem key={todo.id} todo={todo} analysisId={analysisId} />
@@ -206,10 +163,7 @@ export default function TodayChecklist({
 
       {added.length > 0 && (
         <>
-          <GroupHeading
-            title={`직접 추가 · ${added.length}`}
-            note="사장님이 담은 일"
-          />
+          <GroupHeading title={`직접 추가 · ${added.length}`} />
           <ul className="flex flex-col divide-y divide-divider">
             {added.map((todo) => (
               <AddedItem key={todo.id} todo={todo} />
@@ -239,7 +193,7 @@ export default function TodayChecklist({
             </span>
           </button>
           {doneOpen && (
-            <ul id={doneListId} className="px-3 pb-2">
+            <ul id={doneListId} className="reveal px-3 pb-2">
               {done.map((todo) => (
                 <li key={todo.id} className="py-1">
                   <Checkbox checked onChange={() => toggleDone(todo.id)}>
@@ -253,19 +207,6 @@ export default function TodayChecklist({
           )}
         </div>
       )}
-
-      <p className="mt-3 text-caption text-muted">
-        강추는 근거가 많은 일 3개예요. 이미 했거나 맞지 않으면 정리할 수 있고,
-        모두 {TODO_LIMIT}개까지 담을 수 있어요.
-      </p>
     </>
-  )
-
-  if (sheet) return content
-
-  return (
-    <Card id="today">
-      <section aria-labelledby={headingId}>{content}</section>
-    </Card>
   )
 }

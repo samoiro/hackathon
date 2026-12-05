@@ -76,53 +76,53 @@
 
 ### 공통 `components/common`
 
-| 컴포넌트           | 하는 일                                                                  | 주요 props                                                         |
-| ------------------ | ------------------------------------------------------------------------ | ------------------------------------------------------------------ |
-| `SearchSelect`     | 300ms 디바운스 서버 검색 Select                                          | `queryKey`, `fetcher(keyword)`, antd Select props                  |
-| `ChoiceChips`      | 하나만 고르는 칩(필터). 네이티브 라디오이고 색, 체크, 굵기로 선택을 표시 | `label`, `options`, `value`, `onChange`, `block`(가득 찬 세그먼트) |
-| `RemovableChip`    | 고른 항목 칩. 빼기는 진짜 버튼(`{label} 빼기`)                           | `label`, `onRemove`                                                |
-| `ResponsiveDialog` | PC는 Modal, 모바일은 아래 시트(Drawer). 팝업은 모두 이것으로             | `open`, `onClose`, `title`, `width`, `footer`, `afterOpenChange`   |
-| `EmptyState`       | 빈 상태: 아이콘, 무엇이 없는지, 다음 동작                                | `icon`, `title`, `description`, `actions`                          |
-| `WaveProgress`     | antd Progress + 차오름 + 물결. 동작 줄이기면 멈춤                        | antd Progress props                                                |
-| `OfflineNotice`    | 오프라인 동안 상단 안내                                                  | 없음                                                               |
+| 컴포넌트           | 하는 일                                                                  | 주요 props                                                                                     |
+| ------------------ | ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
+| `SearchSelect`     | 300ms 디바운스 서버 검색 Select                                          | `queryKey`, `fetcher(keyword)`, antd Select props                                              |
+| `ChoiceChips`      | 하나만 고르는 칩(필터). 네이티브 라디오이고 색, 체크, 굵기로 선택을 표시 | `label`, `options`(`icon` 선택), `value`, `onChange`, `block`(3열 선택 타일, 아이콘은 라벨 위) |
+| `RemovableChip`    | 고른 항목 칩. 빼기는 진짜 버튼(`{label} 빼기`)                           | `label`, `onRemove`                                                                            |
+| `ResponsiveDialog` | PC는 Modal, 모바일은 아래 시트(Drawer). 팝업은 모두 이것으로             | `open`, `onClose`, `title`, `width`, `footer`, `afterOpenChange`                               |
+| `EmptyState`       | 빈 상태: 아이콘, 무엇이 없는지, 다음 동작                                | `icon`, `title`, `description`, `actions`                                                      |
+| `WaveProgress`     | antd Progress + 차오름 + 물결. 동작 줄이기면 멈춤                        | antd Progress props                                                                            |
+| `OfflineNotice`    | 오프라인 동안 상단 안내                                                  | 없음                                                                                           |
 
 ### 뼈대 `components/layout`
 
-| 컴포넌트                 | 하는 일                                                                                                                     |
-| ------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
-| `AppLayout`              | 본문 바로가기, 헤더, main, 푸터. 이동 뒤 포커스 처리(탭 제목은 고정). `headerContext`, `wide`, `width`, `showSettingsCoach` |
-| `AppHeader`              | 헤더 v3 세 칸                                                                                                               |
-| `StepIndicator`          | 입력 → 분석 → 브리핑 단계. 지금 단계는 `aria-current="step"`이고, 지난 단계는 '완료' 글자로 표시                            |
-| `DisplaySettingsPopover` | 글자 크기와 화면 모드. 고르면 바로 적용되고, 첫 방문 안내 말풍선이 있음                                                     |
+| 컴포넌트                 | 하는 일                                                                                                            |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------ |
+| `AppLayout`              | 본문 바로가기, 헤더, main, 푸터. 이동 뒤 포커스 처리(탭 제목은 고정). `headerContext`, `wide`, `showSettingsCoach` |
+| `AppHeader`              | 헤더 v3 세 칸. 로고는 처음부터 시작 확인 창을 연다                                                                 |
+| `StepIndicator`          | 입력 → 분석 → 브리핑 단계. 지금 단계는 `aria-current="step"`이고, 지난 단계는 '완료' 글자로 표시                   |
+| `DisplaySettingsPopover` | 글자 크기와 화면 모드. 고르면 바로 적용되고, 첫 방문 안내 말풍선이 있음                                            |
 
 ### 기능 컴포넌트
 
-| 컴포넌트                                     | 하는 일                                                                                                                |
-| -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `items/InterestItemsEditor`                  | 원자재(최대 3)와 부자재(최대 2) 고르기. 입력 화면과 품목 수정 팝업이 함께 씀. 가득 차도 입력은 열어 두고 이유를 알려줌 |
-| `items/ItemEditModal`                        | BI-PC-04 품목 수정 (초안, 취소, 수정)                                                                                  |
-| `onboarding/LocationSearchModal`             | 주소 검색 팝업. 서울 밖 주소는 확인을 막음                                                                             |
-| `dashboard/DashboardHero`                    | 상단 강조 블록과 신호 카드 3장. `empty`                                                                                |
-| `dashboard/EventsSection`                    | 주변 예정 행사 + 유형 필터 + 추천 할 일                                                                                |
-| `dashboard/RecommendationList`               | 추천 할 일. 담기·담김 토글, 피드백, 숨기기와 되돌리기, 전체 추가                                                       |
-| `dashboard/PriceSection` / `PriceTrendChart` | 관심 품목 가격 타일과 4주 추이 차트(recharts). 증감색이 선, 점, 그라디언트를 따름                                      |
-| `dashboard/AreaStatus` / `AreaMap`           | 지역 자동완성 선택, 혼잡도, 연령대                                                                                     |
-| `dashboard/SectionTabs`                      | 행사·관심 품목 섹션 바로가기(링크). 보이는 섹션에 밑줄                                                                 |
-| `dashboard/DueBadge`                         | 준비 기한 배지. 기한이 없으면 '이번 주 발주 전까지'                                                                    |
-| `dashboard/TodayChecklistBar`                | 모바일 화면 아래 '오늘 확인할 일' 줄과 시트                                                                            |
-| `dashboard/TodayChecklist` + `TodoProvider`  | 오늘 확인할 일. 강추(따로 API, 삭제 불가) + 담은 할 일(삭제 확인 뒤 삭제). 체크하면 취소선, 최대 12개                  |
-| `dashboard/SupportPrograms`                  | 마감 임박 지원사업 캐러셀. 3초 자동 넘김(마우스·포커스가 있으면 잠시 멈춤), 이전·다음, 점                              |
-| `dashboard/EvidenceSection`                  | 근거 데이터 출처와 갱신 주기                                                                                           |
+| 컴포넌트                                     | 하는 일                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `items/InterestItemsEditor`                  | 원자재(최대 3)와 부자재(최대 2) 고르기. 입력 화면과 품목 수정 팝업이 함께 씀. 가득 차도 입력은 열어 두고 이유를 알려줌                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `items/ItemEditModal`                        | BI-PC-04 품목 수정 (초안, 취소, 수정)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `onboarding/LocationSearchModal`             | 가게 위치 검색 팝업. 가게 이름(카카오 장소)과 주소를 함께 찾고, 장소를 고르면 비어 있는 가게 이름을 채우고, 카카오 장소 분류를 `onSelect(location, category)`로 넘겨 입력 화면이 업종을 그 분류에 맞춰 고름(가게를 바꾸면 업종도 다시 맞춤, `lib/onboarding/industryFromPlace`, 점검: `npx tsx scripts/check-industry-from-place.ts`). 업종을 정하면 추천 품목을 처음부터 담아 둠(고른 품목이 없을 때 한 번). 결과는 서울을 위로 올리고(같은 묶음은 카카오 순서), 서울 밖 결과에는 '서울 밖' 태그를 달고 확인을 막음. 결과 아래 안내·오류는 같은 상자에서 색과 아이콘만 바뀜 |
+| `dashboard/DashboardHero`                    | 상단 강조 블록: 이번 주 중요한 변화(급한 순 3줄) + 먼저 할 일 + 기준 시각 옆 새로 받기                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `dashboard/EventsSection`                    | 주변 예정 행사 + 유형 필터 + 추천 할 일                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `dashboard/RecommendationList`               | 추천 할 일(강추 제외). 담기·담김 토글, 피드백, 숨기기와 되돌리기, 전체 추가. 묶음이 640px 이상이면 카드 두 장씩 나란히(홀수면 마지막 카드는 두 칸을 다 씀)                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `dashboard/PriceSection` / `PriceTrendChart` | 관심 품목 가격 타일과 4주 추이 차트(recharts). 증감색이 선, 점, 그라디언트를 따름                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `dashboard/AreaStatus` / `AreaMap`           | 지금 → 앞으로 → 누가 → 어디 순서: 제목 아래 기준 장소(가게와 가장 가까운 집계 영역, 눌러서 바꿈)·기준 시각 → 지금 혼잡도·머무는 인구·4단계 막대·날씨 한 블록 → 앞으로 12시간 예상 인구 막대(높이는 0부터 최대 인구 점선까지, 색은 혼잡도, 아래에 새벽·아침·점심·오후·저녁·밤 구간, 자정을 넘기면 '내일'. 제목 줄 오른쪽은 가장 붐비는 때·내내 여유, 막대에 올리거나 누르면 그 시간 값) → 머무는 사람과 소비(성별 한 줄 + 연령별 소비 비율) → 지도. 새로고침은 누를 때마다 아이콘이 한 바퀴 돎. 장소 목록(city_data_area)이 비면 날씨만                                       |
+| `dashboard/SectionTabs`                      | 행사·관심 품목·지역 현황·지원사업 섹션 바로가기(링크, 알약 칩). 두 칸 위에 걸쳐 스크롤해도 위에 붙고, 지금 보는 섹션 칩을 채운다                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| `dashboard/DueBadge`                         | 준비 기한 배지. 기한이 없으면 '이번 주 발주 전까지'                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `dashboard/TodayChecklistBar`                | '오늘 확인할 일' 위젯. 모바일은 화면 아래 줄과 시트, PC는 펼치면 오른쪽에 붙는 패널(내용이 비켜 섬, 1280px부터 펼친 채로 시작), 접으면 오른쪽 아래 떠 있는 카드                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `dashboard/TodayChecklist` + `TodoProvider`  | 오늘 확인할 일 목록(제목·진행률은 위젯이 보여줌). 강추(따로 API, 삭제 불가) + 담은 할 일(삭제 확인 뒤 삭제). 체크하면 취소선, 최대 12개. 체크와 담은 일은 마지막 브리핑 기준으로 이 기기에 남음                                                                                                                                                                                                                                                                                                                                                                              |
+| `dashboard/SupportPrograms`                  | 마감 임박 지원사업 캐러셀. 3초 자동 넘김(마우스·포커스가 있으면 잠시 멈춤), 이전·다음, 점                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| `dashboard/EvidenceSection`                  | 근거 데이터 출처와 갱신 주기. 카드 너비로 칸 수를 정함(좁으면 줄 목록, 576px부터 2칸, 960px부터 4칸)                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 
 ### 훅과 모듈
 
-| 위치                            | 하는 일                                                |
-| ------------------------------- | ------------------------------------------------------ |
-| `hooks/useIsMobile`             | 1024px 미만인지 구독 (Tailwind `lg`와 같은 경계)       |
-| `hooks/useDebouncedValue`       | 값이 멈춘 뒤 지연 반영(기본 300ms)                     |
-| `hooks/usePrefersReducedMotion` | 동작 줄이기 설정 구독                                  |
-| `lib/display/displaySettings`   | 화면 설정 Context, 저장소 읽기·쓰기(`samoiro:display`) |
-| `lib/dashboard/todos`           | 할 일 Context, `useTodos()`, `TODO_LIMIT`              |
+| 위치                            | 하는 일                                                                                                       |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `hooks/useIsMobile`             | 1024px 미만인지 구독 (Tailwind `lg`와 같은 경계)                                                              |
+| `hooks/useDebouncedValue`       | 값이 멈춘 뒤 지연 반영(기본 300ms)                                                                            |
+| `hooks/usePrefersReducedMotion` | 동작 줄이기 설정 구독                                                                                         |
+| `lib/display/displaySettings`   | 화면 설정 Context, 저장소 읽기·쓰기(`samoiro:display`)                                                        |
+| `lib/dashboard/todos`           | 할 일 Context, `useTodos()`, `TODO_LIMIT`, 할 일·마지막 브리핑 저장(`samoiro:todos`, `samoiro:last-briefing`) |
 
 ## 7. 새 컴포넌트 체크리스트
 

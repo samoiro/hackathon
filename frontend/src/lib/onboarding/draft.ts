@@ -56,3 +56,12 @@ export function saveOnboardingDraft(draft: OnboardingDraft): void {
     // 저장하지 못해도 이번 방문 동안은 화면의 입력이 그대로 남는다
   }
 }
+
+// 헤더 로고의 '처음부터 시작': 입력만 지우고 지난 브리핑(samoiro:last-briefing)은 남긴다
+export function clearOnboardingDraft(): void {
+  try {
+    localStorage.removeItem(STORAGE_KEY)
+  } catch {
+    // 저장소를 못 쓰는 환경이면 지울 것도 없다
+  }
+}

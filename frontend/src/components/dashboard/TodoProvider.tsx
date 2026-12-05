@@ -1,16 +1,25 @@
-import { useMemo, useState, type ReactNode } from 'react'
-import { TODO_LIMIT, TodoContext } from '@/lib/dashboard/todos'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import {
+  TODO_LIMIT,
+  TodoContext,
+  loadTodos,
+  saveTodos,
+} from '@/lib/dashboard/todos'
 import type { Todo } from '@/types/todo'
 
 // shortcut: 별도 할 일 저장 API가 나오면 서버 목록과 변경 요청으로 바꾼다.
 export default function TodoProvider({
   children,
+  analysisId,
   initial,
 }: {
   children: ReactNode
+  analysisId: string
   initial: Todo[]
 }) {
-  const [todos, setTodos] = useState(initial)
+  const [todos, setTodos] = useState(() => loadTodos(analysisId, initial))
+
+  useEffect(() => saveTodos(analysisId, todos), [analysisId, todos])
 
   const value = useMemo(
     () => ({
