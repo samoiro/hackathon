@@ -1,9 +1,10 @@
 import { useQuery } from '@tanstack/react-query'
-import { Alert, Button, Card, Select, Tag } from 'antd'
+import { Alert, Button, Card, Select, Tag, type RefSelectProps } from 'antd'
 import { isAxiosError } from 'axios'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import {
   LuArrowRight,
+  LuBike,
   LuCheck,
   LuChevronDown,
   LuChevronUp,
@@ -12,13 +13,16 @@ import {
   LuListChecks,
   LuMapPin,
   LuSearch,
+  LuStore,
 } from 'react-icons/lu'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import ChoiceChips from '@/components/common/ChoiceChips'
 import AppLayout from '@/components/layout/AppLayout'
 import StepIndicator from '@/components/layout/StepIndicator'
 import InterestItemsEditor from '@/components/items/InterestItemsEditor'
 import LocationSearchModal from '@/components/onboarding/LocationSearchModal'
+import { industryNameFromPlace } from '@/lib/onboarding/industryFromPlace'
+import { readLastBriefing } from '@/lib/dashboard/todos'
 import {
   loadOnboardingDraft,
   saveOnboardingDraft,
@@ -46,10 +50,19 @@ const BENEFITS = [
   },
 ]
 
-const SALES_TYPES: { value: SalesType; label: string }[] = [
-  { value: 'STORE', label: '매장만' },
-  { value: 'DELIVERY', label: '배달만' },
-  { value: 'BOTH', label: '매장·배달 모두' },
+const SALES_TYPES: { value: SalesType; label: string; icon: ReactNode }[] = [
+  { value: 'STORE', label: '매장만', icon: <LuStore size={20} /> },
+  { value: 'DELIVERY', label: '배달만', icon: <LuBike size={20} /> },
+  {
+    value: 'BOTH',
+    label: '매장·배달 모두',
+    icon: (
+      <>
+        <LuStore size={20} />
+        <LuBike size={20} />
+      </>
+    ),
+  },
 ]
 
 function RequiredTag() {
@@ -63,7 +76,16 @@ export default function OnboardingPage() {
   const [locationOpen, setLocationOpen] = useState(false)
   const [location, setLocation] = useState(draft?.location)
   const [industryId, setIndustryId] = useState(draft?.industryId)
+  // 가게 장소 분류로 업종을 미리 골랐는지 (사장님이 직접 바꾸면 false)
+  const [industryAuto, setIndustryAuto] = useState(false)
+  // 업종 추천 품목을 처음에 한 번 담아 준 업종. 지난 입력이 있으면 그 업종은 이미 담은 것으로 본다
+  const [filledFor, setFilledFor] = useState(draft?.industryId)
   const [moreOpen, setMoreOpen] = useState(false)
+  // 제출을 한 번 눌러 본 뒤에만 빠진 필수 항목을 빨갛게 알린다
+  const [showErrors, setShowErrors] = useState(false)
+  const [lastBriefing] = useState(readLastBriefing)
+  const locationButton = useRef<HTMLButtonElement>(null)
+  const industrySelect = useRef<RefSelectProps>(null)
   const [salesType, setSalesType] = useState(draft?.salesType)
   const [items, setItems] = useState<InterestItems>(
     draft?.items ?? { raw: [], sub: [] },
@@ -93,14 +115,34 @@ export default function OnboardingPage() {
   const industry = catalog.data?.find(({ id }) => id === industryId)
   const ready = Boolean(location && industryId !== undefined)
   const suggested = recommendations.data
+  const recommendationsAdded = Boolean(
+    suggested &&
+    (items.raw.length >= 3 ||
+      suggested.ingredients.every((item) =>
+        items.raw.some(({ id }) => id === item.id),
+      )) &&
+    (items.sub.length >= 2 ||
+      suggested.supplies.every((item) =>
+        items.sub.some(({ id }) => id === item.id),
+      )),
+  )
 
   // 입력할 때마다 저장한다
   useEffect(() => {
     saveOnboardingDraft({ location, industryId, salesType, items })
   }, [location, industryId, salesType, items])
 
+  const locationMissing = showErrors && !location
+  const industryMissing = showErrors && industryId === undefined
+
   function submit() {
-    if (start.isPending || !location || industryId === undefined) return
+    if (start.isPending) return
+    if (!location || industryId === undefined) {
+      setShowErrors(true)
+      if (!location) locationButton.current?.focus()
+      else industrySelect.current?.focus()
+      return
+    }
     start.mutate(
       {
         storeName: location.name,
@@ -120,7 +162,14 @@ export default function OnboardingPage() {
     )
   }
 
-  function addRecommendations() {
+  // 업종을 정하면 추천 품목을 처음부터 담아 둔다. 이미 고른 품목이 있으면 건드리지 않고, 같은 업종에는 한 번만 한다
+  // (렌더 중 상태 조정: 추천이 도착한 그 렌더에서 바로 담아 깜빡임이 없다)
+  if (suggested && industryId !== undefined && filledFor !== industryId) {
+    setFilledFor(industryId)
+    if (items.raw.length + items.sub.length === 0) addRecommendations(false)
+  }
+
+  function addRecommendations(openPanel = true) {
     if (!suggested) return
     setItems((current) => ({
       raw: [
@@ -136,8 +185,11 @@ export default function OnboardingPage() {
         ),
       ].slice(0, 2),
     }))
-    setMoreOpen(true)
+    if (openPanel) setMoreOpen(true)
   }
+
+  const salesLabel = SALES_TYPES.find((type) => type.value === salesType)?.label
+  const itemCount = items.raw.length + items.sub.length
 
   const summary = [
     ['가게 이름', location?.name ?? '아직 입력하지 않았어요'],
@@ -145,11 +197,7 @@ export default function OnboardingPage() {
     ['업종', industry?.name ?? '아직 고르지 않았어요'],
     ...(moreOpen || salesType || items.raw.length || items.sub.length
       ? [
-          [
-            '운영 형태',
-            SALES_TYPES.find((type) => type.value === salesType)?.label ??
-              '없음',
-          ],
+          ['운영 형태', salesLabel ?? '없음'],
           ['원자재', items.raw.map(({ name }) => name).join(' · ') || '없음'],
           ['부자재', items.sub.map(({ name }) => name).join(' · ') || '없음'],
         ]
@@ -169,21 +217,31 @@ export default function OnboardingPage() {
         사장님의 하루를 바꾸는 1분
       </p>
       <h1 className="mt-2 text-display">가게 정보를 알려주세요</h1>
-      <p className="mt-3 text-muted">
+      <p className="mt-1 text-muted">
         가게와 업종만 알려주시면 바로 시작할 수 있어요.
       </p>
+      {lastBriefing && (
+        <Link
+          to={`/dashboard?id=${encodeURIComponent(lastBriefing)}`}
+          className="mt-2 inline-flex min-h-6 items-center font-semibold text-brand-text underline underline-offset-4"
+        >
+          지난 브리핑 다시 보기 ›
+        </Link>
+      )}
 
       <div className="mt-6 grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:mt-8 lg:grid-cols-[minmax(0,736fr)_minmax(0,360fr)] lg:gap-6">
         <div className="flex flex-col gap-4 lg:gap-6">
           <Card>
             <section aria-labelledby="store-heading">
               <div className="flex items-center gap-2">
-                <h2 id="store-heading" className="text-item font-bold">
+                <h2 id="store-heading" className="text-item">
                   가게 이름과 위치
                 </h2>
                 <RequiredTag />
               </div>
-              <div className="mt-4 flex items-center gap-3 rounded-xl border border-border p-4 lg:gap-4 lg:px-6 lg:py-5">
+              <div
+                className={`mt-4 flex items-center gap-3 rounded-xl border p-4 lg:gap-4 lg:px-6 lg:py-5 ${locationMissing ? 'border-danger' : 'border-border'}`}
+              >
                 <LuMapPin aria-hidden className="size-6 shrink-0" />
                 <div className="flex-1">
                   <p className="text-body-strong">
@@ -191,11 +249,28 @@ export default function OnboardingPage() {
                   </p>
                   {location && <p>{location.address.road}</p>}
                 </div>
-                <Button size="small" onClick={() => setLocationOpen(true)}>
+                <Button
+                  ref={locationButton}
+                  size="small"
+                  // 두 글자 버튼도 누르는 영역은 44 이상 (모바일)
+                  className="min-w-11"
+                  aria-describedby={
+                    locationMissing ? 'location-error' : undefined
+                  }
+                  onClick={() => setLocationOpen(true)}
+                >
                   {location ? '변경' : '주소 검색'}
                 </Button>
               </div>
-              <p className="mt-3 text-caption text-muted">
+              {locationMissing && (
+                <p
+                  id="location-error"
+                  className="mt-2 text-caption font-semibold text-danger"
+                >
+                  주소 검색을 눌러 가게 이름과 주소를 입력해 주세요.
+                </p>
+              )}
+              <p className="mt-2 text-caption text-muted">
                 가게 주소에서 직선 반경 {nearbyEventRadiusKm}km 안의 행사를
                 찾아요. 현재 서울 지역만 지원해요.
               </p>
@@ -206,23 +281,32 @@ export default function OnboardingPage() {
               className="mt-6 border-t border-divider pt-6"
             >
               <div className="flex items-center gap-2">
-                <h2 id="category-heading" className="text-item font-bold">
+                <h2 id="category-heading" className="text-item">
                   업종
                 </h2>
                 <RequiredTag />
               </div>
               <Select<number>
+                ref={industrySelect}
                 aria-labelledby="category-heading"
+                aria-describedby={
+                  industryMissing ? 'category-error' : undefined
+                }
                 className="mt-4 w-full"
                 value={industryId}
-                onChange={setIndustryId}
+                onChange={(id) => {
+                  setIndustryId(id)
+                  setIndustryAuto(false)
+                }}
                 options={catalog.data?.map(({ id, name, category }) => ({
                   value: id,
                   label: `${category} · ${name}`,
                 }))}
                 showSearch={{ optionFilterProp: 'label' }}
                 loading={catalog.isPending}
-                status={catalog.isError ? 'error' : undefined}
+                status={
+                  catalog.isError || industryMissing ? 'error' : undefined
+                }
                 notFoundContent={
                   catalog.isError
                     ? '업종을 불러오지 못했어요.'
@@ -231,14 +315,35 @@ export default function OnboardingPage() {
                 placeholder="업종을 골라 주세요"
                 prefix={<LuSearch aria-hidden />}
               />
+              {industryAuto && industry && (
+                <p className="mt-2 text-caption text-muted">
+                  가게 정보를 보고 ‘{industry.name}’(으)로 골라 뒀어요. 다르면
+                  바꿔 주세요.
+                </p>
+              )}
+              {industryMissing && (
+                <p
+                  id="category-error"
+                  className="mt-2 text-caption font-semibold text-danger"
+                >
+                  업종을 골라 주세요. 이름 일부만 입력해도 찾을 수 있어요.
+                </p>
+              )}
               {catalog.isError && (
-                <Button type="link" onClick={() => void catalog.refetch()}>
+                <Button
+                  size="small"
+                  className="mt-2"
+                  onClick={() => void catalog.refetch()}
+                >
                   업종 다시 불러오기
                 </Button>
               )}
-              <p className="mt-3 text-caption text-muted">
-                업종에 맞는 기능만 골라 보여드려요.
-              </p>
+              {/* 미리 골랐다는 안내가 있으면 일반 안내는 겹치지 않게 뺀다 */}
+              {!industryAuto && (
+                <p className="mt-2 text-caption text-muted">
+                  업종에 맞는 기능만 골라 보여드려요.
+                </p>
+              )}
             </section>
           </Card>
 
@@ -247,19 +352,24 @@ export default function OnboardingPage() {
               <div className="flex items-start gap-4">
                 <div className="flex-1">
                   <div className="flex items-center gap-2">
-                    <h2 id="more-heading" className="text-item font-bold">
+                    <h2 id="more-heading" className="text-item">
                       더 알려주시면 브리핑이 구체적이 돼요
                     </h2>
-                    <Tag>선택 2개</Tag>
+                    <Tag>선택</Tag>
                   </div>
+                  {/* 접혀 있어도 지금 무엇이 들어가 있는지 보이게 한다 */}
                   <p className="mt-1 text-caption text-muted">
-                    운영 형태 · 관심 품목. 나중에 대시보드에서도 고칠 수 있어요.
+                    운영 형태 {salesLabel ?? '미선택'} · 관심 품목 {itemCount}
+                    개. 나중에 대시보드에서도 고칠 수 있어요.
                   </p>
                 </div>
                 <Button
+                  type="text"
+                  size="small"
+                  className="-mr-2 shrink-0"
                   aria-expanded={moreOpen}
                   aria-controls={moreOpen ? 'more-panel' : undefined}
-                  aria-label={moreOpen ? '선택 항목 접기' : '선택 항목 펼치기'}
+                  iconPlacement="end"
                   icon={
                     moreOpen ? (
                       <LuChevronUp aria-hidden />
@@ -268,7 +378,9 @@ export default function OnboardingPage() {
                     )
                   }
                   onClick={() => setMoreOpen((open) => !open)}
-                />
+                >
+                  {moreOpen ? '접기' : '고르기'}
+                </Button>
               </div>
 
               {industryId !== undefined && recommendations.isPending && (
@@ -278,13 +390,16 @@ export default function OnboardingPage() {
               )}
               {recommendations.isError && (
                 <Button
-                  type="link"
+                  size="small"
+                  className="mt-4"
                   onClick={() => void recommendations.refetch()}
                 >
                   추천 품목 다시 불러오기
                 </Button>
               )}
+              {/* 다 담았으면(처음 업종을 고를 때 자동으로 담긴다) 안내를 숨긴다 */}
               {suggested &&
+                !recommendationsAdded &&
                 suggested.ingredients.length + suggested.supplies.length >
                   0 && (
                   <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-canvas p-4">
@@ -295,13 +410,16 @@ export default function OnboardingPage() {
                         .map(({ name }) => name)
                         .join(' · ')}
                     </p>
-                    <Button size="small" onClick={addRecommendations}>
+                    <Button size="small" onClick={() => addRecommendations()}>
                       한 번에 담기
                     </Button>
                   </div>
                 )}
               {moreOpen && (
-                <div id="more-panel" className="mt-6 border-t border-divider">
+                <div
+                  id="more-panel"
+                  className="reveal mt-6 border-t border-divider"
+                >
                   <div className="border-b border-divider py-6">
                     <div className="flex items-center gap-2">
                       <h3 className="text-item">운영 형태</h3>
@@ -316,7 +434,7 @@ export default function OnboardingPage() {
                         options={SALES_TYPES}
                       />
                     </div>
-                    <p className="mt-3 text-caption text-muted">
+                    <p className="mt-2 text-caption text-muted">
                       선택한 운영 방식에 맞춰 준비할 일을 제안해요.
                     </p>
                   </div>
@@ -344,7 +462,7 @@ export default function OnboardingPage() {
         <div className="flex flex-col gap-6 max-lg:hidden">
           <Card>
             <section aria-labelledby="summary-heading">
-              <h2 id="summary-heading" className="text-item font-bold">
+              <h2 id="summary-heading" className="text-item">
                 선택한 가게 요약
               </h2>
               <dl className="mt-4 flex flex-col gap-3 border-b border-divider pb-5 text-caption">
@@ -366,11 +484,11 @@ export default function OnboardingPage() {
               </p>
               <Button
                 type="primary"
+                size="large"
                 block
                 className="mt-4"
                 icon={<LuArrowRight aria-hidden />}
                 iconPlacement="end"
-                disabled={!ready}
                 loading={start.isPending}
                 onClick={submit}
               >
@@ -425,7 +543,6 @@ export default function OnboardingPage() {
           block
           icon={<LuArrowRight aria-hidden />}
           iconPlacement="end"
-          disabled={!ready}
           loading={start.isPending}
           onClick={submit}
         >
@@ -436,9 +553,19 @@ export default function OnboardingPage() {
         open={locationOpen}
         location={location}
         onClose={() => setLocationOpen(false)}
-        onSelect={(next) => {
+        onSelect={(next, category) => {
           setLocation(next)
           setLocationOpen(false)
+          // 업종은 고른 가게의 카카오 장소 분류를 따른다. 맞는 업종이 없거나 주소로 고르면 지금 업종을 둔다
+          const guess = category
+            ? catalog.data?.find(
+                ({ name }) => name === industryNameFromPlace(category),
+              )
+            : undefined
+          if (guess) {
+            setIndustryId(guess.id)
+            setIndustryAuto(true)
+          }
         }}
       />
     </AppLayout>

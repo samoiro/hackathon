@@ -3,8 +3,9 @@ import { Alert, Button, Card, Progress, Select } from 'antd'
 import { useId, useState } from 'react'
 import {
   LuChevronDown,
-  LuChevronUp,
-  LuInfo,
+  LuCloud,
+  LuCloudRain,
+  LuCloudSnow,
   LuMapPin,
   LuRefreshCw,
   LuSun,
@@ -24,19 +25,56 @@ const fullTime = new Intl.DateTimeFormat('ko-KR', {
   hourCycle: 'h23',
 })
 
-const hourMinute = new Intl.DateTimeFormat('ko-KR', {
+const hourOnly = new Intl.DateTimeFormat('ko-KR', {
   timeZone: 'Asia/Seoul',
-  hour: '2-digit',
-  minute: '2-digit',
+  hour: 'numeric',
   hourCycle: 'h23',
 })
 
 // 혼잡도 4단계 색. 색만으로 구분하지 않도록 단계 이름을 항상 함께 쓴다
-const CONGESTION: Record<string, { pill: string; dot: string }> = {
-  여유: { pill: 'bg-success-bg text-success', dot: 'bg-success-solid' },
-  보통: { pill: 'bg-info-bg text-info', dot: 'bg-info' },
-  '약간 붐빔': { pill: 'bg-warning-bg text-warning', dot: 'bg-warning' },
-  붐빔: { pill: 'bg-danger-bg text-danger', dot: 'bg-danger' },
+const CONGESTION: Record<string, string> = {
+  여유: 'bg-success-solid',
+  보통: 'bg-info',
+  '약간 붐빔': 'bg-warning',
+  붐빔: 'bg-danger',
+}
+
+const LEVELS = ['여유', '보통', '약간 붐빔', '붐빔']
+
+const compact = new Intl.NumberFormat('ko-KR', { notation: 'compact' })
+const seoulDay = (date: Date) =>
+  date.toLocaleDateString('ko-KR', { timeZone: 'Asia/Seoul' })
+
+// 장사 흐름으로 나눈 하루. 시작 시각(시) 기준
+const PERIODS: [number, string][] = [
+  [21, '밤'],
+  [17, '저녁'],
+  [14, '오후'],
+  [11, '점심'],
+  [6, '아침'],
+  [0, '새벽'],
+]
+const periodOf = (date: Date) => {
+  const hour = Number(
+    date.toLocaleString('en-US', {
+      timeZone: 'Asia/Seoul',
+      hour: 'numeric',
+      hourCycle: 'h23',
+    }),
+  )
+  return PERIODS.find(([start]) => hour >= start)?.[1] ?? '새벽'
+}
+
+const ICON = 'size-5 shrink-0'
+
+// 하늘 상태 글자에 맞는 아이콘. 비·눈이 해 아이콘으로 보이지 않게 한다
+function weatherIcon(sky?: string) {
+  if (sky?.includes('눈')) return <LuCloudSnow aria-hidden className={ICON} />
+  if (sky?.includes('비') || sky?.includes('소나기'))
+    return <LuCloudRain aria-hidden className={ICON} />
+  if (!sky || sky.includes('흐') || sky.includes('구름'))
+    return <LuCloud aria-hidden className={ICON} />
+  return <LuSun aria-hidden className={ICON} />
 }
 
 function formatPopulation(min?: number, max?: number) {
@@ -51,14 +89,11 @@ export default function AreaStatus({
   address,
   events,
   weather,
-  sheet = false,
 }: {
   label: string
   address?: Address
   events: EventResponse[]
   weather?: WeatherResponse
-  // 모바일 아래 시트(BI-MO-03-2) 안에 넣을 때. 제목은 시트가 보여주므로 카드와 제목을 뺀다
-  sheet?: boolean
 }) {
   const [selectedCode, setSelectedCode] = useState<string>()
   // 가게 좌표(가게 정보 입력 때 저장한 값)를 보내면 서버가 가까운 순으로 준다. 첫 번째가 가게가 든 영역
@@ -73,6 +108,9 @@ export default function AreaStatus({
     retry: false,
   })
   const options = catalog.data ?? []
+  // 장소 목록(city_data_area, 서울시 주요 121장소)이 비어 있으면 선택칸·새로고침을 빼고 날씨 한 줄로 줄인다.
+  // 목록은 거리순 전체라, 비어 있다는 건 근처에 없다는 뜻이 아니라 자료를 아직 못 넣었다는 뜻이다
+  const noPlace = catalog.isSuccess && options.length === 0
   const selected =
     options.find((area) => area.code === selectedCode) ??
     (address ? options[0] : options.find((area) => area.name === label))
@@ -97,76 +135,120 @@ export default function AreaStatus({
     current?.population.max,
   )
   const forecast = weather?.forecasts[0]
-  const cityWeather = current?.weather
-  const weatherSummary = [
-    cityWeather?.sky,
-    cityWeather?.temperature == null ? null : `${cityWeather.temperature}°C`,
-    cityWeather?.rainChance == null
-      ? null
-      : `강수 확률 ${cityWeather.rainChance}%`,
-  ]
-    .filter(Boolean)
-    .join(' · ')
+  // 날씨는 도시데이터(지금 이 장소) 값을 먼저, 없으면 브리핑의 기상청 예보를 쓴다
+  const now = current?.weather
+  const weatherNow = now
+    ? { sky: now.sky, temperature: now.temperature, rain: now.rainChance }
+    : forecast
+      ? {
+          sky: forecast.sky,
+          temperature: forecast.maxTemperature,
+          rain: forecast.precipitationChance,
+        }
+      : undefined
 
-  const map =
-    address || selected ? (
-      <AreaMap
-        address={address}
-        area={selected}
-        events={[...events, ...(current?.events ?? [])]}
-      />
-    ) : (
-      <p className="mt-4 text-caption text-muted">
-        지도에 표시할 가게 위치를 확인하지 못했어요.
-      </p>
-    )
-  const [detailOpen, setDetailOpen] = useState(false)
   const detailId = useId()
-  const showDetail = sheet || detailOpen
+  // 새로고침을 누를 때마다 바꿔 아이콘을 다시 그려 한 바퀴 회전을 처음부터 재생한다
+  const [spins, setSpins] = useState(0)
+  const fetching = city.isFetching || catalog.isFetching
   const level = current?.population.congestion
-  const levelStyle = level ? CONGESTION[level] : undefined
+  const levelIndex = level ? LEVELS.indexOf(level) : -1
   const { male, female } = current?.gender ?? {}
+  // 앞으로 12시간: 막대 높이는 그 시간 최대 인구, 색은 혼잡도 단계
+  const forecasts = current?.forecasts ?? []
+  const peakPopulation = Math.max(0, ...forecasts.map((row) => row.max ?? 0))
+  const peak = forecasts.find(
+    (row) => peakPopulation > 0 && row.max === peakPopulation,
+  )
+  const calm = forecasts.every((row) => row.congestion === '여유')
+  // 이어지는 같은 때(아침·점심…)를 한 칸으로 묶어 막대 아래에 이름을 단다
+  const periods = forecasts.reduce<{ name: string; span: number }[]>(
+    (list, row) => {
+      const name = periodOf(row.time)
+      const last = list.at(-1)
+      if (last?.name === name) last.span += 1
+      else list.push({ name, span: 1 })
+      return list
+    },
+    [],
+  )
+  // 막대에 마우스를 올리거나 누른 시간. 제목 줄 오른쪽에 그 시간 값을 보여 준다
+  const [activeHour, setActiveHour] = useState<number>()
+  const active = activeHour == null ? undefined : forecasts[activeHour]
+  // 3시간마다 시간 글자. 자정을 넘기면 처음 나오는 다음 날 시간에만 '내일'을 붙인다
+  const today = seoulDay(current?.observedAt ?? new Date())
+  const firstTomorrow = forecasts.findIndex(
+    (row, index) => index % 3 === 0 && seoulDay(row.time) !== today,
+  )
+  const hourLabels = forecasts.map((row, index) =>
+    index % 3
+      ? ''
+      : `${index === firstTomorrow ? '내일 ' : ''}${hourOnly.format(row.time)}`,
+  )
   const refresh = () => {
+    if (fetching) return
+    setSpins((count) => count + 1)
     void catalog.refetch()
     if (selected) void city.refetch()
   }
-  const refreshButton = (
-    <Button
-      size="small"
-      aria-label="지역 현황 새로고침"
-      title="지역 현황 새로고침"
-      icon={<LuRefreshCw aria-hidden />}
-      loading={city.isFetching || catalog.isFetching}
-      className="shrink-0 max-lg:size-11"
-      onClick={refresh}
-    />
+
+  // 날씨 한 줄: 하늘 상태 아이콘을 값 앞에 크게 두어 지금 날씨가 한눈에 보이게 한다
+  const weatherRow = weatherNow && (
+    <p className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+      <span className="text-caption text-muted">
+        날씨{now ? '' : ' · 기상청'}
+      </span>
+      <span className="flex flex-wrap items-center gap-x-2">
+        <span className="flex items-center gap-2 text-body-strong">
+          {weatherIcon(weatherNow.sky)}
+          {[
+            weatherNow.sky,
+            weatherNow.temperature == null
+              ? null
+              : `${weatherNow.temperature}°C`,
+          ]
+            .filter(Boolean)
+            .join(' ')}
+        </span>
+        {weatherNow.rain != null && (
+          <span className="text-caption text-muted">
+            강수 확률 {weatherNow.rain}%
+          </span>
+        )}
+      </span>
+    </p>
   )
 
   const content = (
     <>
-      <div className="mt-4 flex items-center gap-2">
-        <Select
-          aria-label="집계 장소"
-          className="min-w-0 flex-1"
-          prefix={<LuMapPin aria-hidden />}
-          showSearch={{ optionFilterProp: 'label' }}
-          placeholder="장소를 선택해 주세요"
-          value={selected?.code}
-          onChange={setSelectedCode}
-          loading={catalog.isPending}
-          disabled={options.length === 0}
-          options={options.map(({ code, name }) => ({
-            value: code,
-            label: name,
-          }))}
-        />
-        {/* 시트는 제목 줄에 자리가 없어 선택칸 옆에 둔다 */}
-        {sheet && refreshButton}
-      </div>
-      <p className="mt-2 text-caption text-muted">
-        가게가 포함된 집계 영역 기준이에요.
-      </p>
-      {catalog.isError ? (
+      {!noPlace && (
+        <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-caption text-muted">
+          {/* 기준 장소: 답(혼잡도)보다 앞서지 않게 제목 아래 작은 선택칸(S)으로 두고, 테두리로 누를 수 있음을 보여준다 */}
+          <Select
+            aria-label="기준 장소"
+            size="small"
+            className="max-w-full min-w-0"
+            popupMatchSelectWidth={260}
+            prefix={<LuMapPin aria-hidden />}
+            suffixIcon={<LuChevronDown aria-hidden />}
+            placeholder="장소를 선택해 주세요"
+            value={selected?.code}
+            onChange={setSelectedCode}
+            loading={catalog.isPending}
+            disabled={options.length === 0}
+            options={options.map(({ code, name }) => ({
+              value: code,
+              label: name,
+            }))}
+          />
+          <span>
+            {address ? '가게와 가장 가까운 집계 영역' : '집계 영역'}
+            {current?.observedAt &&
+              ` · ${fullTime.format(current.observedAt)} 기준`}
+          </span>
+        </div>
+      )}
+      {catalog.isError && (
         <Alert
           className="mt-3"
           type="error"
@@ -182,11 +264,7 @@ export default function AreaStatus({
             </Button>
           }
         />
-      ) : catalog.isSuccess && options.length === 0 ? (
-        <p className="mt-3 text-caption text-muted">
-          조회할 수 있는 장소가 없어요.
-        </p>
-      ) : null}
+      )}
       {selected && city.isPending && (
         <p role="status" className="mt-3 text-caption text-muted">
           지역 현황을 불러오고 있어요.
@@ -209,226 +287,275 @@ export default function AreaStatus({
           }
         />
       )}
-
-      {/* 날씨 한 줄(피드백 반영안): 왼쪽 하늘·기온, 오른쪽 강수 확률·출처 */}
-      {(weatherSummary || forecast) && (
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-xl bg-canvas px-4 py-3 text-caption">
-          <span className="flex items-center gap-2 text-body-strong">
-            <LuSun aria-hidden />
-            {weatherSummary
-              ? [
-                  cityWeather?.sky,
-                  cityWeather?.temperature == null
-                    ? null
-                    : `${cityWeather.temperature}°C`,
-                ]
-                  .filter(Boolean)
-                  .join(' · ')
-              : [
-                  forecast?.sky,
-                  forecast?.maxTemperature == null
-                    ? null
-                    : `${forecast.maxTemperature}°C`,
-                ]
-                  .filter(Boolean)
-                  .join(' · ')}
-          </span>
-          <span className="text-muted">
-            {[
-              (weatherSummary
-                ? cityWeather?.rainChance
-                : forecast?.precipitationChance) == null
-                ? null
-                : `강수 확률 ${weatherSummary ? cityWeather?.rainChance : forecast?.precipitationChance}%`,
-              weatherSummary ? null : '기상청',
-            ]
-              .filter(Boolean)
-              .join(' · ')}
-          </span>
-        </div>
+      {noPlace && (
+        <p className="mt-1 text-caption text-muted">
+          지금은 실시간 혼잡도 자료를 불러올 수 없어요.
+        </p>
       )}
 
-      {sheet && map}
-
+      {/* 1. 지금: 혼잡도와 머무는 인구, 4단계 중 어디인지, 날씨 */}
       {current && (
-        <>
-          <div className="mt-4 flex flex-wrap items-baseline justify-between gap-x-3">
-            <h3 className="text-body-strong">현재 인구·혼잡도</h3>
-            {current.observedAt && (
-              <span className="text-caption text-muted">
-                {fullTime.format(current.observedAt)} 기준
-              </span>
-            )}
-          </div>
-          <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2">
-            {level && (
-              <span
-                className={`inline-flex items-center gap-2 rounded-xl px-3 py-2 text-item ${levelStyle?.pill ?? 'bg-canvas'}`}
-              >
+        <div className="mt-4 rounded-xl bg-canvas p-4">
+          <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
+            <p>
+              <span className="block text-caption text-muted">지금 혼잡도</span>
+              <span className="flex items-center gap-2 text-title">
                 <span
                   aria-hidden
-                  className={`size-2.5 rounded-full ${levelStyle?.dot ?? 'bg-muted'}`}
+                  className={`size-3 rounded-full ${CONGESTION[level ?? ''] ?? 'bg-muted'}`}
                 />
-                {level}
+                {level ?? '자료 없음'}
+                {levelIndex >= 0 && (
+                  <span className="sr-only">
+                    (4단계 중 {levelIndex + 1}단계)
+                  </span>
+                )}
               </span>
-            )}
-            <span className="text-item">
-              {population ?? '집계 자료가 없어요.'}
-            </span>
-          </p>
-          {/* 혼잡도 4단계 범례. 지금 단계는 색 + '지금' 글자로 함께 알린다 */}
-          <ul aria-label="혼잡도 단계" className="mt-3 flex flex-wrap gap-1">
-            {Object.entries(CONGESTION).map(([name, style]) => (
-              <li key={name}>
-                <span
-                  className={`inline-block rounded-full px-2 py-0.5 text-tag ${name === level ? `${style.pill} font-semibold` : 'bg-canvas text-muted'}`}
-                >
-                  {name}
-                  {name === level && <span className="sr-only"> (지금)</span>}
-                </span>
-              </li>
-            ))}
-          </ul>
-
-          {male != null && female != null && (
-            <>
-              <h3 className="mt-4 text-body-strong">실시간 성별 인구 비율</h3>
-              <dl className="mt-2 flex flex-col gap-1 text-caption">
-                {[
-                  ['남성', male],
-                  ['여성', female],
-                ].map(([name, percent]) => (
-                  <div key={name} className="flex items-center gap-3">
-                    <dt className="w-8 shrink-0 text-muted">{name}</dt>
-                    <dd className="flex flex-1 items-center gap-3">
-                      <Progress
-                        percent={Number(percent)}
-                        showInfo={false}
-                        strokeColor="var(--color-border)"
-                        className="m-0 flex-1"
-                        aria-label={`${name} 비율`}
-                      />
-                      <span className="w-10 text-right font-semibold">
-                        {percent}%
-                      </span>
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            </>
-          )}
-        </>
-      )}
-
-      {/* PC는 지도·시간대·연령을 접어 두고, 모바일 시트는 모두 펼친다 */}
-      {!sheet && (address || selected || current) && (
-        <Button
-          block
-          className="mt-4"
-          aria-expanded={detailOpen}
-          aria-controls={detailId}
-          icon={
-            detailOpen ? (
-              <LuChevronUp aria-hidden />
-            ) : (
-              <LuChevronDown aria-hidden />
-            )
-          }
-          iconPlacement="end"
-          onClick={() => setDetailOpen((open) => !open)}
-        >
-          지도·시간대·연령 {detailOpen ? '접기' : '펼치기'}
-        </Button>
-      )}
-      {showDetail && (
-        <div id={detailId}>
-          {!sheet && map}
-          {current && current.forecasts.length > 0 && (
-            <>
-              <h3 className="mt-4 border-t border-divider pt-4 text-body-strong">
-                이후 예상 혼잡도
-              </h3>
-              <ul className="mt-2 flex flex-col gap-2 text-caption">
-                {current.forecasts.map((row) => (
-                  <li
-                    key={row.time.toISOString()}
-                    className="flex flex-wrap items-center gap-x-3"
+            </p>
+            <p className="text-right">
+              <span className="block text-caption text-muted">머무는 인구</span>
+              <span className="text-item tabular-nums">
+                {population ?? '자료 없음'}
+              </span>
+            </p>
+          </div>
+          {levelIndex >= 0 && (
+            <div aria-hidden className="mt-3 grid grid-cols-4 gap-1">
+              {LEVELS.map((name, index) => (
+                <div key={name} className="flex flex-col gap-1">
+                  <span
+                    className={`h-1.5 rounded-full ${index <= levelIndex ? CONGESTION[level ?? ''] : 'bg-divider'}`}
+                  />
+                  <span
+                    className={`text-tag ${index === levelIndex ? 'font-semibold text-fg' : 'text-muted'}`}
                   >
-                    <time
-                      dateTime={row.time.toISOString()}
-                      className="w-12 font-semibold"
-                    >
-                      {hourMinute.format(row.time)}
-                    </time>
-                    {row.congestion && (
-                      <span
-                        className={`rounded-full px-2 py-0.5 text-tag ${CONGESTION[row.congestion]?.pill ?? 'bg-canvas'}`}
-                      >
-                        {row.congestion}
-                      </span>
-                    )}
-                    <span className="ml-auto text-muted">
-                      {formatPopulation(row.min, row.max)}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </>
+                    {name}
+                  </span>
+                </div>
+              ))}
+            </div>
           )}
-          {current && (
-            <>
-              <h3 className="mt-4 border-t border-divider pt-4 text-body-strong">
-                연령별 소비 비율
-              </h3>
-              {current.consumption.length ? (
-                <dl className="mt-2 flex flex-col gap-1 text-caption">
-                  {current.consumption.map(({ ageGroup, percent }) => (
-                    <div key={ageGroup} className="flex items-center gap-3">
-                      <dt className="w-10 shrink-0 text-muted">
-                        {ageGroup}대{ageGroup === 60 && '+'}
-                      </dt>
-                      <dd className="flex flex-1 items-center gap-3">
-                        <Progress
-                          percent={percent}
-                          showInfo={false}
-                          strokeColor="var(--color-border)"
-                          className="m-0 flex-1"
-                          aria-label={`${ageGroup}대${ageGroup === 60 ? ' 이상' : ''} 소비 비율`}
-                        />
-                        <span className="w-10 text-right font-semibold">
-                          {percent}%
-                        </span>
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-              ) : (
-                <p className="mt-1 text-caption text-muted">
-                  이 지역의 소비 자료가 없어요.
-                </p>
-              )}
-              <p className="mt-3 flex gap-2 rounded-xl bg-canvas p-3 text-caption text-muted">
-                <LuInfo aria-hidden className="mt-1 shrink-0" />이 집계 영역의
-                연령대별 소비 비율이에요. 우리 가게 고객 비율이 아니고, 혼잡도가
-                곧 매출 증가를 뜻하지도 않아요.
-              </p>
-            </>
+          {weatherRow && (
+            <div className="mt-4 border-t border-divider pt-3">
+              {weatherRow}
+            </div>
           )}
         </div>
+      )}
+      {/* 혼잡도 자료가 없을 때도 날씨는 보여 준다 */}
+      {!current && weatherRow && (
+        <div className="mt-4 rounded-xl bg-canvas p-4">{weatherRow}</div>
+      )}
+
+      {/* 2. 앞으로: 사장님이 사람·재료를 준비할 수 있게 가장 붐비는 시간을 먼저 말한다.
+          막대 높이는 예상 인구(0부터, 점선이 최대), 색은 혼잡도 */}
+      {forecasts.length > 0 && (
+        <section aria-labelledby={`${detailId}-forecast`} className="mt-5">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+            <h3 id={`${detailId}-forecast`} className="text-body-strong">
+              앞으로 {forecasts.length}시간 예상 인구
+            </h3>
+            {active ? (
+              <span className="text-caption text-muted tabular-nums">
+                <strong className="text-fg">
+                  {hourLabels[activeHour ?? 0] || hourOnly.format(active.time)}
+                </strong>
+                {' · '}
+                {[active.congestion, formatPopulation(active.min, active.max)]
+                  .filter(Boolean)
+                  .join(' · ')}
+              </span>
+            ) : calm ? (
+              <span className="text-caption text-muted">내내 여유로워요</span>
+            ) : (
+              peak && (
+                <span className="text-caption text-muted">
+                  가장 붐비는 때{' '}
+                  <strong className="text-fg">
+                    {hourOnly.format(peak.time)}
+                  </strong>
+                  {peak.congestion && ` · ${peak.congestion}`}
+                </span>
+              )
+            )}
+          </div>
+          <div className="mt-3 grid grid-cols-[auto_minmax(0,1fr)] gap-x-2">
+            <div
+              aria-hidden
+              className="flex h-20 flex-col justify-between text-right text-tag text-muted tabular-nums"
+            >
+              <span className="-mt-2">{compact.format(peakPopulation)}명</span>
+              <span className="-mb-2">0</span>
+            </div>
+            <ol
+              className="grid h-20 auto-cols-fr grid-flow-col items-end gap-1 border-t border-dashed border-line-strong"
+              // 터치는 손을 떼면 바로 pointerleave가 와서, 마우스일 때만 지운다
+              onPointerLeave={(event) =>
+                event.pointerType === 'mouse' && setActiveHour(undefined)
+              }
+            >
+              {forecasts.map((row, index) => (
+                <li
+                  key={row.time.toISOString()}
+                  className="flex h-full items-end"
+                  onPointerEnter={() => setActiveHour(index)}
+                  onClick={() => setActiveHour(index)}
+                >
+                  <span
+                    aria-hidden
+                    className={`block w-full rounded-t-sm transition-opacity ${CONGESTION[row.congestion ?? ''] ?? 'bg-muted'} ${active && activeHour !== index ? 'opacity-40' : ''}`}
+                    // 데이터에 따라 달라지는 높이라 인라인 스타일로 둔다
+                    style={{
+                      height: `${Math.max(4, ((row.max ?? 0) / (peakPopulation || 1)) * 100)}%`,
+                    }}
+                  />
+                  <span className="sr-only">
+                    {hourOnly.format(row.time)} {row.congestion}{' '}
+                    {formatPopulation(row.min, row.max)}
+                  </span>
+                </li>
+              ))}
+            </ol>
+            <span />
+            {/* 시간 글자는 3시간마다만 보여 줘서 좁은 칸에서도 겹치지 않게 한다 */}
+            <div
+              aria-hidden
+              className="grid auto-cols-fr grid-flow-col gap-1 border-t border-line-strong pt-1 text-tag text-muted tabular-nums"
+            >
+              {forecasts.map((row, index) => (
+                <span
+                  key={row.time.toISOString()}
+                  className="whitespace-nowrap"
+                >
+                  {hourLabels[index]}
+                </span>
+              ))}
+            </div>
+            <span />
+            <div
+              aria-hidden
+              className="mt-1 grid auto-cols-fr grid-flow-col gap-1 text-tag text-muted"
+            >
+              {periods.map(({ name, span }, index) => (
+                <span
+                  key={`${name}-${index}`}
+                  className="border-t-2 border-divider pt-0.5 text-center whitespace-nowrap"
+                  style={{ gridColumn: `span ${span}` }}
+                >
+                  {name}
+                </span>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* 3. 누가: 지금 머무는 사람의 성별과 이 일대 연령대별 소비 */}
+      {current && (
+        <section
+          aria-labelledby={`${detailId}-people`}
+          className="mt-6 border-t border-divider pt-5"
+        >
+          <h3 id={`${detailId}-people`} className="text-body-strong">
+            머무는 사람과 소비
+          </h3>
+          {male != null && female != null && (
+            <dl className="mt-3 text-caption">
+              <div className="flex items-center gap-3">
+                <dt className="w-10 shrink-0 text-muted">성별</dt>
+                {/* 남·여 비율을 양쪽 끝에 두고 가운데 막대로 나눈다 */}
+                <dd className="flex flex-1 items-center gap-3 font-semibold tabular-nums">
+                  남 {male}%
+                  <span
+                    aria-hidden
+                    className="flex h-2 flex-1 overflow-hidden rounded-full bg-divider"
+                  >
+                    <span className="bg-border" style={{ width: `${male}%` }} />
+                  </span>
+                  여 {female}%
+                </dd>
+              </div>
+            </dl>
+          )}
+          <h4 className="mt-4 text-caption font-semibold">연령별 소비 비율</h4>
+          {/* 단서는 상자로 따로 떼지 않고 자료 바로 위에 한 줄로 붙인다 */}
+          <p className="text-caption text-muted">
+            {selected?.name ?? '이'} 일대에서 쓴 돈의 연령대 비율이에요. 우리
+            가게 손님 비율과는 달라요.
+          </p>
+          {current.consumption.length ? (
+            <dl className="mt-2 flex flex-col gap-1 text-caption">
+              {current.consumption.map(({ ageGroup, percent }) => (
+                <div key={ageGroup} className="flex items-center gap-3">
+                  <dt className="w-10 shrink-0 text-muted">
+                    {ageGroup}대{ageGroup === 60 && '+'}
+                  </dt>
+                  <dd className="flex flex-1 items-center gap-3">
+                    <Progress
+                      percent={percent}
+                      showInfo={false}
+                      strokeColor="var(--color-border)"
+                      className="m-0 flex-1"
+                      aria-label={`${ageGroup}대${ageGroup === 60 ? ' 이상' : ''} 소비 비율`}
+                    />
+                    <span className="w-14 text-right font-semibold tabular-nums">
+                      {percent}%
+                    </span>
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          ) : (
+            <p className="mt-1 text-caption text-muted">
+              이 지역의 소비 자료가 없어요.
+            </p>
+          )}
+        </section>
+      )}
+
+      {/* 4. 어디: 가게 위치와 집계 영역. 참고 자료라 맨 아래 */}
+      {(address || selected) && (
+        <section
+          aria-labelledby={`${detailId}-map`}
+          className="mt-6 border-t border-divider pt-5"
+        >
+          <h3 id={`${detailId}-map`} className="text-body-strong">
+            지도
+          </h3>
+          <AreaMap
+            address={address}
+            area={selected}
+            events={[...events, ...(current?.events ?? [])]}
+          />
+        </section>
       )}
     </>
   )
 
-  if (sheet) return content
-
   return (
     <Card id="area">
-      <section aria-labelledby="area-heading">
+      <section aria-labelledby="area-heading" className="@container">
         <div className="flex items-center justify-between gap-2">
           <h2 id="area-heading" className="text-card">
             지금 이 지역은 어떤가요?
           </h2>
-          {refreshButton}
+          {!noPlace && (
+            <Button
+              size="small"
+              aria-label="지역 현황 새로고침"
+              title="지역 현황 새로고침"
+              aria-busy={fetching}
+              icon={
+                <LuRefreshCw
+                  key={spins}
+                  aria-hidden
+                  className={spins ? 'spin-once' : undefined}
+                />
+              }
+              className="shrink-0"
+              onClick={refresh}
+            />
+          )}
         </div>
         {content}
       </section>

@@ -1,13 +1,15 @@
 import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query'
-import { Alert, Button, Input, Radio, Spin, Tag } from 'antd'
-import { useState } from 'react'
-import { LuInfo, LuSearch, LuStore } from 'react-icons/lu'
+import { Alert, Button, Input, Radio, Spin, Tag, type InputRef } from 'antd'
+import { useRef, useState } from 'react'
+import { LuCircleAlert, LuInfo, LuSearch, LuStore } from 'react-icons/lu'
 import EmptyState from '@/components/common/EmptyState'
 import ResponsiveDialog from '@/components/common/ResponsiveDialog'
 import { useDebouncedValue } from '@/hooks/useDebouncedValue'
 import { validate } from '@/lib/api/generated'
 import { searchAddresses } from '@/lib/kakao/maps'
 import type { StoreLocation } from '@/types/search'
+
+const isSeoul = (road: string) => /^서울(?:특별시)?\s/.test(road)
 
 export default function LocationSearchModal({
   open,
@@ -18,11 +20,14 @@ export default function LocationSearchModal({
   open: boolean
   onClose: () => void
   location?: StoreLocation
-  onSelect: (value: StoreLocation) => void
+  // category: 고른 결과가 장소면 카카오 분류. 입력 화면이 업종을 미리 고르는 데 쓴다
+  onSelect: (value: StoreLocation, category?: string) => void
 }) {
   const [keyword, setKeyword] = useState(location?.address.road ?? '')
   const [selected, setSelected] = useState(location?.address)
   const [name, setName] = useState(location?.name ?? '')
+  const [category, setCategory] = useState<string>()
+  const searchInput = useRef<InputRef>(null)
   const query = useDebouncedValue(keyword.trim())
   const {
     data: results = [],
@@ -31,14 +36,17 @@ export default function LocationSearchModal({
   } = useQuery({
     queryKey: ['search', 'kakao-address', query],
     queryFn: () => searchAddresses(query),
+    // 지원하는 서울 결과를 위로 올린다. 같은 묶음 안에서는 카카오 순서를 지킨다(안정 정렬)
+    select: (rows) =>
+      rows.toSorted(
+        (a, b) => Number(isSeoul(b.road)) - Number(isSeoul(a.road)),
+      ),
     enabled: open && Boolean(query),
     placeholderData: keepPreviousData,
     retry: false,
   })
 
-  const outsideSeoul = Boolean(
-    selected && !/^서울(?:특별시)?\s/.test(selected.road),
-  )
+  const outsideSeoul = Boolean(selected && !isSeoul(selected.road))
   const validation = useMutation({
     mutationFn: async ({ address }: StoreLocation) => {
       const { data } = await validate({
@@ -61,6 +69,9 @@ export default function LocationSearchModal({
       ? validation.data.message ||
         '이 주소는 사용할 수 없어요. 다른 주소를 골라 주세요.'
       : null
+  const error = outsideSeoul
+    ? '서울 밖 주소는 아직 지원하지 않아요. 서울 안의 가게 주소를 골라 주세요.'
+    : validationMessage
 
   function close() {
     validation.reset()
@@ -72,10 +83,12 @@ export default function LocationSearchModal({
       open={open}
       onClose={close}
       afterOpenChange={(visible) => {
-        if (visible) return
+        // 열 때마다 바로 입력할 수 있게 검색칸으로 포커스를 옮긴다
+        if (visible) return searchInput.current?.focus()
         setKeyword(location?.address.road ?? '')
         setSelected(location?.address)
         setName(location?.name ?? '')
+        setCategory(undefined)
       }}
       title="가게 위치 검색"
       width={560}
@@ -97,14 +110,14 @@ export default function LocationSearchModal({
                   onSuccess: (result, value) => {
                     if (result.valid) {
                       validation.reset()
-                      onSelect(value)
+                      onSelect(value, category)
                     }
                   },
                 },
               )
             }}
           >
-            이 주소로 변경
+            {location ? '이 주소로 변경' : '이 주소로 정하기'}
           </Button>
         </>
       }
@@ -122,7 +135,9 @@ export default function LocationSearchModal({
             <Tag>필수</Tag>
           </div>
           <Input
+            ref={searchInput}
             id="location-search"
+            placeholder="예: 합정 국밥집, 양화로 45"
             allowClear
             disabled={validation.isPending}
             value={keyword}
@@ -132,9 +147,11 @@ export default function LocationSearchModal({
           />
           <div className="mt-3 mb-2 flex justify-between text-caption text-muted">
             <span className="font-semibold" aria-live="polite">
-              {isFetching ? '찾는 중…' : `검색 결과 ${results.length}건`}
+              {isFetching
+                ? '찾는 중…'
+                : query && `검색 결과 ${results.length}건`}
             </span>
-            <span>도로명 · 지번 · 건물명으로 찾아요</span>
+            <span>가게 이름이나 주소로 찾아요</span>
           </div>
           {isError && (
             <Alert type="error" showIcon title="주소를 불러오지 못했어요." />
@@ -145,7 +162,7 @@ export default function LocationSearchModal({
             !isError && (
               <EmptyState
                 title="검색 결과가 없어요."
-                description="도로명이나 지번, 건물명으로 다시 찾아 주세요."
+                description="가게 이름이나 도로명, 지번으로 다시 찾아 주세요."
               />
             )}
           <Radio.Group
@@ -157,12 +174,18 @@ export default function LocationSearchModal({
             }
             onChange={(event) => {
               validation.reset()
-              setSelected(
-                results.find(
-                  (row) =>
-                    `${row.latitude}:${row.longitude}` === event.target.value,
-                ),
+              const row = results.find(
+                (item) =>
+                  `${item.latitude}:${item.longitude}` === event.target.value,
               )
+              if (!row) return
+              // 장소 이름은 저장하는 주소에 넣지 않고, 가게 이름이 비었거나 다른 결과의 장소 이름 그대로일 때만 바꿔 준다(직접 쓴 이름은 둔다)
+              const { placeName, placeCategory, ...address } = row
+              setSelected(address)
+              setCategory(placeCategory)
+              const autoName =
+                !name.trim() || results.some((item) => item.placeName === name)
+              if (placeName && autoName) setName(placeName)
             }}
             className="flex max-h-[calc(10.25rem+4px)] w-full flex-col gap-2 overflow-y-auto"
             aria-label="검색 결과"
@@ -173,33 +196,30 @@ export default function LocationSearchModal({
                 value={`${result.latitude}:${result.longitude}`}
                 className="m-0 flex shrink-0 items-center rounded-xl border border-divider p-4 has-[:checked]:border-primary-700 has-[:checked]:bg-primary-50"
               >
-                <span className="block text-body-strong">{result.road}</span>
+                <span className="flex items-center gap-2 text-body-strong">
+                  {result.placeName ?? result.road}
+                  {/* 고르기 전에 지원 지역인지 보이게 한다 */}
+                  {!isSeoul(result.road) && <Tag>서울 밖</Tag>}
+                </span>
                 <span className="block text-caption text-muted">
-                  {result.jibun}
+                  {result.placeName ? result.road : result.jibun}
                 </span>
               </Radio>
             ))}
           </Radio.Group>
-          {outsideSeoul ? (
-            <Alert
-              className="mt-3"
-              type="error"
-              showIcon
-              title="서울 밖 주소는 아직 지원하지 않아요. 서울 안의 가게 주소를 골라 주세요."
-            />
-          ) : validationMessage ? (
-            <Alert
-              className="mt-3"
-              type="error"
-              showIcon
-              title={validationMessage}
-            />
-          ) : (
-            <p className="mt-3 flex items-center gap-2 rounded-xl bg-canvas p-4 text-caption text-muted">
-              <LuInfo aria-hidden />
-              현재 서울 지역만 지원해요. 주소를 바꾸면 주변 행사를 다시 찾아요.
-            </p>
-          )}
+          {/* 안내와 오류를 같은 자리·같은 모양으로 두고 색과 아이콘만 바꾼다 */}
+          <p
+            aria-live="polite"
+            className={`mt-3 flex items-center gap-2 rounded-xl p-4 text-caption ${error ? 'bg-stage-rise-1 text-rise' : 'bg-canvas text-muted'}`}
+          >
+            {error ? (
+              <LuCircleAlert aria-hidden className="shrink-0" />
+            ) : (
+              <LuInfo aria-hidden className="shrink-0" />
+            )}
+            {error ??
+              '현재 서울 지역만 지원해요. 주소를 바꾸면 주변 행사를 다시 찾아요.'}
+          </p>
         </section>
 
         <section className="border-t border-divider pt-6">
@@ -211,6 +231,8 @@ export default function LocationSearchModal({
           </div>
           <Input
             id="store-name"
+            placeholder="간판에 적힌 이름"
+            maxLength={40}
             disabled={validation.isPending}
             value={name}
             onChange={(event) => setName(event.target.value)}

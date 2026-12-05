@@ -17,7 +17,7 @@
 }
 
 /* Morning Yellow 디자인 시스템. antd 토큰(src/app/providers/theme.ts)과 같은 값.
-   간격(4·8·12·16·24·32·48·64)과 radius(8·16)는 Tailwind 기본 p-1~16, rounded-lg·2xl로 맞는다 */
+   간격(4·8·12·16·24·32·48·64)과 radius(8·12·16)는 Tailwind 기본 p-1~16, rounded-lg·xl·2xl로 맞는다(20은 rounded-[20px]) */
 @theme {
   --font-sans:
     'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont,
@@ -220,10 +220,82 @@
   outline: none;
 }
 
+/* 움직임 기준(design.md 6): 직접 만든 링크·버튼·선택 타일도 antd처럼 색이 150ms ease-out으로 바뀐다.
+   base 레이어라 antd 컴포넌트는 자기 전환을 그대로 쓴다 */
+@layer base {
+  a,
+  button,
+  label,
+  summary {
+    transition-property:
+      color, background-color, border-color, text-decoration-color, translate;
+    transition-duration: 150ms;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @layer components {
+    /* 누름: 눌린 느낌만 1px. 모양과 너비는 그대로 둔다 */
+    button:not(:disabled):active {
+      translate: 0 1px;
+    }
+
+    /* 펼친 내용(선택 항목, 완료한 일, 추이 그래프)은 위에서 4px 내려오며 나타난다 */
+    .reveal {
+      transition:
+        opacity 200ms cubic-bezier(0.22, 1, 0.36, 1),
+        translate 200ms cubic-bezier(0.22, 1, 0.36, 1);
+
+      @starting-style {
+        opacity: 0;
+        translate: 0 -4px;
+      }
+    }
+  }
+}
+
+/* #앵커로 옮긴 카드가 화면 끝에 붙지 않게 위로 본문 위 여백만큼 띄운다.
+   모바일은 아래에 붙는 버튼 줄(할 일·브리핑 받기, 약 76px)에 키보드 포커스가 가려지지 않게 아래도 띄운다 */
+html {
+  scroll-padding-top: 1rem;
+}
+@media (width < 64rem) {
+  html {
+    scroll-padding-bottom: 6rem;
+  }
+}
+@media (width >= 64rem) {
+  html {
+    scroll-padding-top: 2rem;
+  }
+}
+/* 섹션 바로가기가 위에 붙는 화면은 그 높이(위아래 여백 포함 60px, PC 52px)만큼 더 띄운다 */
+html:has([data-section-nav]) {
+  scroll-padding-top: 4.75rem;
+}
+@media (width >= 64rem) {
+  html:has([data-section-nav]) {
+    scroll-padding-top: 5.25rem;
+  }
+}
+
 /* 이번 주 중요한 변화·섹션 탭 같은 #앵커 이동을 부드럽게 스크롤한다. 동작 줄이기 설정이면 바로 이동한다 */
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
+  }
+}
+
+/* 새로고침 아이콘: 누를 때마다 한 바퀴 돈다. 동작 줄이기 설정이면 돌지 않는다 */
+@media (prefers-reduced-motion: no-preference) {
+  .spin-once {
+    animation: spin-once 600ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+@keyframes spin-once {
+  to {
+    rotate: 360deg;
   }
 }
 
@@ -260,6 +332,16 @@
 
 /* WaveProgress: 차오르는 전환(1.2초)과 막대 위 잔물결. antd 레이어 뒤(components)라 antd 기본 전환보다 우선한다 */
 @layer components {
+  /* PC '오늘 확인할 일': 접힌 카드(오른쪽 아래, 높이 약 76px)는 맨 아래 출처·라이선스 글을 가리지 않게,
+     펼친 패널(오른쪽, 너비 24rem)은 헤더·본문·푸터 전체가 그만큼 비켜 서게 한다 */
+  @media (width >= 64rem) {
+    main:has([data-floating-widget]) ~ footer {
+      padding-bottom: 6.5rem;
+    }
+    div:has(> main [data-checklist-docked]) {
+      padding-right: 24rem;
+    }
+  }
   .progress-wave .ant-progress-track {
     overflow: hidden;
     transition-duration: 1.2s;

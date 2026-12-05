@@ -5,7 +5,7 @@ const STORAGE_KEY = 'samoiro:display'
 const FONT_SCALES: FontScale[] = ['normal', 'large', 'xlarge']
 const COLOR_MODES: ColorMode[] = ['light', 'dark', 'system']
 
-export const DEFAULT_DISPLAY_SETTINGS: DisplaySettings = {
+const DEFAULT_DISPLAY_SETTINGS: DisplaySettings = {
   fontScale: 'normal',
   colorMode: 'light',
 }

@@ -6,43 +6,30 @@ import {
   LuChevronRight,
   LuChevronUp,
   LuInfo,
-  LuTrendingDown,
-  LuTrendingUp,
+  LuCalendarCheck,
   LuCalendarX,
-  LuListX,
 } from 'react-icons/lu'
-import { TbTriangleFilled, TbTriangleInvertedFilled } from 'react-icons/tb'
 import EmptyState from '@/components/common/EmptyState'
+import PriceChange from '@/components/dashboard/PriceChange'
 import PriceTrendChart from '@/components/dashboard/PriceTrendChart'
 import RecommendationList from '@/components/dashboard/RecommendationList'
 import ItemEditModal from '@/components/items/ItemEditModal'
-import { PRICE_STAGE_STYLE } from '@/lib/price/priceStage'
+import {
+  PRICE_STAGE_STYLE,
+  STAGE_FROM_API,
+  byImportance,
+  stageOf,
+} from '@/lib/price/priceStage'
 import type {
   IngredientPriceResponse,
   AnalysisResponse,
   BriefingResponse,
 } from '@/lib/api/generated'
 import type { InterestItems } from '@/types/search'
-import type { PriceStage } from '@/types/price'
 
-const stageMap: Record<
-  NonNullable<IngredientPriceResponse['priceStage']>,
-  PriceStage
-> = {
-  SEVERE_HIGH: 'RISE_SEVERE',
-  ALERT_HIGH: 'RISE_ALERT',
-  WATCH_HIGH: 'RISE_CAUTION',
-  STABLE: 'STABLE',
-  WATCH_LOW: 'FALL_CAUTION',
-  ALERT_LOW: 'FALL_ALERT',
-  SEVERE_LOW: 'FALL_SEVERE',
-}
 const weekLabels = ['4주 전', '3주 전', '2주 전', '1주 전', '기준일']
 
-const stageOf = (item: IngredientPriceResponse) =>
-  item.priceStage ? PRICE_STAGE_STYLE[stageMap[item.priceStage]] : undefined
-
-type StageStyle = (typeof PRICE_STAGE_STYLE)[PriceStage]
+type StageStyle = NonNullable<ReturnType<typeof stageOf>>
 
 function StageChip({
   stage,
@@ -53,49 +40,9 @@ function StageChip({
 }) {
   return (
     <span
-      className={`shrink-0 rounded-full px-2 py-0.5 text-tag font-semibold whitespace-nowrap ${stage.chip} ${className}`}
+      className={`inline-flex min-h-6 shrink-0 items-center rounded-full px-2 text-tag font-semibold whitespace-nowrap ${stage.chip} ${className}`}
     >
       {stage.label}
-    </span>
-  )
-}
-
-// 1주 변동: 빨강 ▲·파랑 ▼ 화살표와 금액·비율. 모바일 타일은 비율만
-function WeekChange({
-  item,
-  detail = false,
-  className = '',
-}: {
-  item: IngredientPriceResponse
-  detail?: boolean
-  className?: string
-}) {
-  const change = item.change1w
-  if (!change || item.trend === 'FLAT' || change.amount === 0)
-    return <span className={className}>변동 없음</span>
-  const up = change.amount > 0
-  const Mark = up ? TbTriangleFilled : TbTriangleInvertedFilled
-  const amount = `${Math.abs(change.amount).toLocaleString()}원`
-  const percent = `${Math.abs(change.percent)}%`
-  return (
-    <span
-      className={`inline-flex flex-wrap items-center gap-x-1 ${up ? 'text-rise' : 'text-fall'} ${className}`}
-    >
-      <Mark
-        role="img"
-        aria-label={up ? '상승' : '하락'}
-        className="size-[0.8em]"
-      />
-      {detail ? (
-        `${amount} (${percent})`
-      ) : (
-        <>
-          <span className="max-lg:hidden">
-            {amount} ({percent})
-          </span>
-          <span className="lg:hidden">{percent}</span>
-        </>
-      )}
     </span>
   )
 }
@@ -125,7 +72,7 @@ function StageScale({
       <ol className="mt-2 grid grid-cols-7 gap-1">
         {SCALE.map(({ value, bar }) => {
           const active = value === current
-          const label = PRICE_STAGE_STYLE[stageMap[value]].label
+          const label = PRICE_STAGE_STYLE[STAGE_FROM_API[value]].label
           return (
             <li
               key={value}
@@ -148,13 +95,16 @@ function StageScale({
   )
 }
 
-function monthSummary({ change4w, consecutiveWeeks }: IngredientPriceResponse) {
-  if (!change4w || change4w.amount === 0) return '4주 동안 가격 변동이 없어요.'
-  const up = change4w.amount > 0
-  let text = `4주 전보다 ${Math.abs(change4w.amount).toLocaleString()}원(${Math.abs(change4w.percent)}%) ${up ? '올랐어요' : '내렸어요'}.`
-  if ((consecutiveWeeks ?? 0) >= 2)
-    text += ` ${consecutiveWeeks}주 연속 ${up ? '상승' : '하락'}이에요.`
-  return text
+// 원자재 묶음 맨 위 한 줄: 지금 먼저 볼 품목이 무엇인지
+function priceSummary(ranked: IngredientPriceResponse[]) {
+  const notable = ranked.filter((item) => (stageOf(item)?.severity ?? 0) >= 2)
+  if (notable.length === 1)
+    return `${notable[0].name} 가격이 ${stageOf(notable[0])?.verdict}.`
+  if (notable.length > 1)
+    return `${notable.map(({ name }) => name).join('·')} 가격이 평소와 많이 달라요. 먼저 확인해 보세요.`
+  if (ranked.some((item) => stageOf(item)?.severity === 1))
+    return '크게 달라진 품목은 없어요. 조금씩 움직이는 품목만 지켜보면 돼요.'
+  return '모든 원자재가 평소 가격 범위예요.'
 }
 
 export default function PriceSection({
@@ -173,8 +123,10 @@ export default function PriceSection({
   const [editOpen, setEditOpen] = useState(false)
   const [selectedId, setSelectedId] = useState<number>()
   const { ingredients, supplies, suggestions } = briefing
+  // 평소와 많이 다른 품목을 앞에 두고, 처음에는 그 품목을 펼쳐 둔다
+  const ranked = byImportance(ingredients)
   const selected =
-    ingredients.find((item) => item.itemId === selectedId) ?? ingredients[0]
+    ranked.find((item) => item.itemId === selectedId) ?? ranked[0]
   const trend =
     selected?.weeklyPrices?.map((price, index) => ({
       price: typeof price === 'number' ? price : null,
@@ -183,8 +135,10 @@ export default function PriceSection({
   const stage = selected && stageOf(selected)
   const [chartOpen, setChartOpen] = useState(false)
   const chartId = useId()
-  const raw = suggestions.filter(({ category }) => category === 'INGREDIENT')
-  const sub = suggestions.filter(({ category }) => category === 'SUPPLY')
+  // 강추는 상단 '먼저 할 일'과 할 일 위젯에 이미 있어 여기서는 뺀다
+  const others = suggestions.filter(({ recommended }) => !recommended)
+  const raw = others.filter(({ category }) => category === 'INGREDIENT')
+  const sub = others.filter(({ category }) => category === 'SUPPLY')
   const items = {
     raw: analysis.store.ingredients,
     sub: analysis.store.supplies,
@@ -199,9 +153,9 @@ export default function PriceSection({
               관심 품목 가격
             </h2>
             <p className="mt-1 text-caption text-muted">
-              {analysis.store.industry.name} · 내가 선택한 품목
+              한국농수산식품유통공사
               {ingredients[0]?.baseDate &&
-                ` · 한국농수산식품유통공사 · ${dayjs(ingredients[0].baseDate).format('M.D')} 기준`}
+                ` · ${dayjs(ingredients[0].baseDate).format('M.D')} 기준`}
             </p>
           </div>
           <Button
@@ -223,22 +177,16 @@ export default function PriceSection({
         )}
         {selected && (
           <div className="mt-4">
-            <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-              <h3 className="text-body-strong">
-                원자재 · {ingredients.length}
-              </h3>
-              <span className="text-caption text-muted">
-                가격 단계는 4주 변동률 기준이에요
-              </span>
-            </div>
-            <div className="mt-2 grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-[minmax(0,180px)_minmax(0,1fr)]">
-              {/* 모바일은 타일 최소 너비를 rem으로 둬서 글자를 키우면 3칸 → 2칸으로 줄어든다 */}
+            {/* 품목 타일로 원자재인 게 보여서 '원자재 · N' 제목 없이 판단 문장부터 둔다 */}
+            <p className="text-body-strong">{priceSummary(ranked)}</p>
+            <div className="mt-3 grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-[minmax(0,180px)_minmax(0,1fr)]">
+              {/* 모바일 390 기준 기본 글자에서 3칸 한 줄(screen.md). 최소 너비가 rem이라 글자를 키우면 2칸으로 줄어든다 */}
               <div
                 role="group"
                 aria-label="가격을 볼 원자재"
-                className="grid grid-cols-[repeat(auto-fit,minmax(6rem,1fr))] gap-2 lg:flex lg:flex-col"
+                className="grid grid-cols-[repeat(auto-fit,minmax(5.5rem,1fr))] gap-2 lg:flex lg:flex-col"
               >
-                {ingredients.map((item) => {
+                {ranked.map((item) => {
                   const itemStage = stageOf(item)
                   return (
                     <button
@@ -257,16 +205,20 @@ export default function PriceSection({
                           />
                         )}
                       </span>
-                      <WeekChange item={item} className="text-body-strong" />
-                      <span className="text-tag text-muted">
-                        지난주 대비
-                        {item.price != null && (
-                          <span className="max-lg:hidden">
-                            {' '}
-                            · {item.unit} {item.price.toLocaleString()}원
-                          </span>
-                        )}
+                      <span className="flex items-center gap-1 text-body-strong">
+                        <span className="text-caption text-muted max-lg:hidden">
+                          4주
+                        </span>
+                        <PriceChange
+                          change={item.change4w}
+                          ink={itemStage?.inkClass}
+                        />
                       </span>
+                      {item.price != null && (
+                        <span className="text-tag text-muted max-lg:hidden">
+                          {item.unit} {item.price.toLocaleString()}원
+                        </span>
+                      )}
                       {itemStage && (
                         <StageChip
                           stage={itemStage}
@@ -279,47 +231,51 @@ export default function PriceSection({
               </div>
 
               <div className="min-w-0 rounded-xl border border-divider p-4 lg:p-5">
-                <div className="flex items-start justify-between gap-2">
-                  <p className="text-caption text-muted">
-                    {[selected.name, selected.grade, selected.unit]
-                      .filter(Boolean)
-                      .join(' · ')}{' '}
-                    기준
-                  </p>
-                  {stage && <StageChip stage={stage} />}
-                </div>
-                <p className="text-tag text-muted">
-                  한국농수산식품유통공사
-                  {selected.baseDate &&
-                    ` · ${dayjs(selected.baseDate).format('M.D')} 기준`}{' '}
-                  · 같은 단위끼리 비교
+                <p className="text-caption text-muted">
+                  {[selected.name, selected.grade, selected.unit]
+                    .filter(Boolean)
+                    .join(' · ')}{' '}
+                  기준
                 </p>
-                {/* 품목을 바꾸면 새 가격을 낭독기에 알려준다 */}
+                {/* 품목을 바꾸면 판단과 새 가격을 낭독기에 알려준다 */}
                 <div aria-live="polite">
+                  {stage && (
+                    <div className={`mt-3 rounded-xl p-4 ${stage.tone}`}>
+                      <p className="text-item">
+                        <span className="sr-only">{selected.name} </span>
+                        {stage.verdict}
+                      </p>
+                      <p className="mt-1 text-caption">{stage.advice}</p>
+                    </div>
+                  )}
                   {selected.price != null ? (
-                    <>
-                      <p className="mt-3 flex flex-wrap items-center gap-x-2 text-title">
-                        <span className="sr-only">{selected.name}</span>
-                        지난주보다
-                        <WeekChange item={selected} detail />
-                      </p>
-                      <p className="mt-1 text-body">
-                        기준 가격{' '}
-                        <strong className="font-semibold">
-                          {selected.unit} {selected.price.toLocaleString()}원
-                        </strong>
-                        {selected.change1w && (
-                          <>
-                            {' '}
-                            · 지난주{' '}
-                            {(
-                              selected.price - selected.change1w.amount
-                            ).toLocaleString()}
-                            원
-                          </>
-                        )}
-                      </p>
-                    </>
+                    <dl className="mt-4 grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-4 gap-y-2">
+                      <dt className="text-caption text-muted">4주 전보다</dt>
+                      <dd className="text-body-strong">
+                        <PriceChange
+                          change={selected.change4w}
+                          ink={stage?.inkClass}
+                          amount
+                        />
+                        {(selected.consecutiveWeeks ?? 0) >= 2 &&
+                          selected.change4w &&
+                          selected.change4w.amount !== 0 && (
+                            <span className="text-caption text-muted">
+                              {' '}
+                              · {selected.consecutiveWeeks}주 연속{' '}
+                              {selected.change4w.amount > 0 ? '상승' : '하락'}
+                            </span>
+                          )}
+                      </dd>
+                      <dt className="text-caption text-muted">지난주보다</dt>
+                      <dd className="text-body">
+                        <PriceChange change={selected.change1w} amount />
+                      </dd>
+                      <dt className="text-caption text-muted">기준 가격</dt>
+                      <dd className="text-body tabular-nums">
+                        {selected.unit} {selected.price.toLocaleString()}원
+                      </dd>
+                    </dl>
                   ) : (
                     <p className="mt-3 flex items-center gap-2 text-caption text-muted">
                       <LuCalendarX aria-hidden className="shrink-0" />이 품목의
@@ -327,26 +283,11 @@ export default function PriceSection({
                     </p>
                   )}
                 </div>
+                {/* 모바일은 단계 이름이 배지에 있으니 7칸 막대는 추이 그래프를 펼칠 때 함께 보여준다 */}
                 {selected.priceStage && (
-                  <StageScale current={selected.priceStage} />
-                )}
-                {selected.change4w && (
-                  <p
-                    className={`mt-4 flex items-start gap-2 rounded-xl p-3 text-caption font-semibold ${
-                      selected.change4w.amount > 0
-                        ? 'bg-stage-rise-1 text-stage-rise-ink'
-                        : selected.change4w.amount < 0
-                          ? 'bg-stage-fall-1 text-stage-fall-ink'
-                          : 'bg-canvas text-muted'
-                    }`}
-                  >
-                    {selected.change4w.amount >= 0 ? (
-                      <LuTrendingUp aria-hidden className="mt-1 shrink-0" />
-                    ) : (
-                      <LuTrendingDown aria-hidden className="mt-1 shrink-0" />
-                    )}
-                    {monthSummary(selected)}
-                  </p>
+                  <div className={chartOpen ? '' : 'max-lg:hidden'}>
+                    <StageScale current={selected.priceStage} />
+                  </div>
                 )}
                 {trend.some(({ price }) => price !== null) && (
                   <>
@@ -368,7 +309,7 @@ export default function PriceSection({
                       4주 추이 그래프 {chartOpen ? '접기' : '펼치기'}
                     </Button>
                     {chartOpen && (
-                      <div id={chartId}>
+                      <div id={chartId} className="reveal">
                         <PriceTrendChart
                           data={trend}
                           color={stage?.ink ?? 'var(--color-muted)'}
@@ -382,29 +323,23 @@ export default function PriceSection({
           </div>
         )}
         {supplies.length > 0 && (
-          <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-2">
-            <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-              <h3 className="text-body-strong">부자재 · {supplies.length}</h3>
-              <span className="text-caption text-muted">
-                가격 대신 준비 시점 안내
-              </span>
-            </div>
-            {supplies.map((item) => (
-              <div key={item.itemId} className="rounded-xl bg-canvas p-4">
-                <p className="text-item">
-                  {item.name}{' '}
-                  {item.demand && (
-                    <Tag color="warning">
-                      {item.demand === 'DOWN' ? '수요 감소' : '수요 높음'}
-                    </Tag>
-                  )}
-                </p>
-                <p className="mt-1 flex items-center gap-2 text-caption text-muted">
-                  {!item.prepareBy && (
-                    <LuCalendarX aria-hidden className="shrink-0" />
-                  )}
-                  {item.prepareBy
-                    ? [
+          <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-2">
+            <h3 className="text-body-strong">부자재</h3>
+            {supplies
+              .filter((item) => item.prepareBy || item.demand)
+              .map((item) => (
+                <div key={item.itemId} className="rounded-xl bg-canvas p-4">
+                  <p className="text-item">
+                    {item.name}{' '}
+                    {item.demand && (
+                      <Tag color="warning">
+                        {item.demand === 'DOWN' ? '수요 감소' : '수요 높음'}
+                      </Tag>
+                    )}
+                  </p>
+                  {item.prepareBy && (
+                    <p className="mt-1 text-caption text-muted">
+                      {[
                         item.triggerLabel &&
                           `${item.triggerLabel} ${item.leadDays ?? ''}일 전까지`.replace(
                             ' 일',
@@ -413,58 +348,50 @@ export default function PriceSection({
                         dayjs(item.prepareBy).format('M.D(ddd)'),
                       ]
                         .filter(Boolean)
-                        .join(' · ')
-                    : '준비 시점 자료가 없어요.'}
-                </p>
-              </div>
-            ))}
+                        .join(' · ')}
+                    </p>
+                  )}
+                </div>
+              ))}
+            {/* 이번 주에 걸린 준비 기준(한파·명절 등)이 없는 부자재는 카드 대신 한 줄로 모은다. 자료가 없는 게 아니다 */}
+            {supplies.some((item) => !item.prepareBy && !item.demand) && (
+              <p className="flex items-center gap-2 text-caption text-muted">
+                <LuCalendarCheck aria-hidden className="shrink-0" />
+                이번 주는 따로 준비할 때가 아니에요 ·{' '}
+                {supplies
+                  .filter((item) => !item.prepareBy && !item.demand)
+                  .map(({ name }) => name)
+                  .join(', ')}
+              </p>
+            )}
           </div>
         )}
         {(raw.length > 0 || sub.length > 0) && (
-          <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-2">
-            {raw.length > 0 ? (
+          // 원자재·부자재가 둘 다 있을 때만 PC에서 두 칸으로 나누고, 하나면 너비를 다 쓴다
+          <div
+            className={`mt-6 grid grid-cols-[minmax(0,1fr)] gap-3 ${raw.length > 0 && sub.length > 0 ? 'lg:grid-cols-2' : ''}`}
+          >
+            {raw.length > 0 && (
               <RecommendationList
                 analysisId={analysis.analysisId}
                 title="원자재 추천 할 일"
-                description="가격 자료에서 확인한 준비 항목이에요."
                 tag="원자재"
                 items={raw}
               />
-            ) : (
-              <EmptyState
-                icon={LuListX}
-                title="원자재 추천 할 일이 없어요."
-                description={
-                  ingredients.length
-                    ? '가격 자료가 생기면 추천해 드려요.'
-                    : '품목 설정에서 원자재를 고르면 추천해 드려요.'
-                }
-              />
             )}
-            {sub.length > 0 ? (
+            {sub.length > 0 && (
               <RecommendationList
                 analysisId={analysis.analysisId}
                 title="부자재 추천 할 일"
-                description="준비 시점에 맞춰 골랐어요."
                 tag="부자재"
                 items={sub}
-              />
-            ) : (
-              <EmptyState
-                icon={LuListX}
-                title="부자재 추천 할 일이 없어요."
-                description={
-                  supplies.length
-                    ? '준비 시점 자료가 생기면 추천해 드려요.'
-                    : '품목 설정에서 부자재를 고르면 추천해 드려요.'
-                }
               />
             )}
           </div>
         )}
         {ingredients.length > 0 && (
-          <p className="mt-4 flex items-center gap-2 rounded-xl bg-canvas p-4 text-caption text-muted">
-            <LuInfo aria-hidden />
+          <p className="mt-4 flex items-center gap-2 text-caption text-muted">
+            <LuInfo aria-hidden className="shrink-0" />
             조사 가격은 실제 매입가와 다를 수 있어요.
           </p>
         )}

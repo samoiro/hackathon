@@ -1,9 +1,11 @@
 import { Card, Tag } from 'antd'
 import dayjs from 'dayjs'
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { LuCalendar } from 'react-icons/lu'
 import ChoiceChips from '@/components/common/ChoiceChips'
 import EmptyState from '@/components/common/EmptyState'
+import MobileMoreButton from '@/components/common/MobileMoreButton'
+import { hiddenOnMobile } from '@/lib/display/mobilePreview'
 import RecommendationList, {
   FeedbackLegend,
 } from '@/components/dashboard/RecommendationList'
@@ -31,6 +33,8 @@ export default function EventsSection({
   eventSearch?: EventSearch
 }) {
   const [kind, setKind] = useState('전체')
+  const [allEvents, setAllEvents] = useState(false)
+  const eventListId = useId()
   const { events, weather } = briefing
   const base = dayjs(eventSearch?.baseDate).startOf('day')
   // 이미 끝난 시즌은 빼고, 시작이 가까운 순으로
@@ -49,8 +53,9 @@ export default function EventsSection({
     kind === '전체'
       ? events
       : events.filter(({ category }) => category === kind)
+  // 강추는 상단 '먼저 할 일'과 할 일 위젯에 이미 있어 여기서는 뺀다
   const eventSuggestions = briefing.suggestions.filter(
-    (item) => item.category === 'EVENT',
+    (item) => item.category === 'EVENT' && !item.recommended,
   )
   // 추천 할 일은 대표 근거(evidenceIds 첫 번째)인 행사 아래에 묶는다 (피드백 반영안)
   const forEvent = (evidenceId: string) =>
@@ -88,11 +93,17 @@ export default function EventsSection({
                 }))}
               />
             </div>
-            <ul className="mt-4 flex flex-col divide-y divide-divider">
-              {visible.map((event) => {
+            <ul
+              id={eventListId}
+              className="mt-4 flex flex-col divide-y divide-divider"
+            >
+              {visible.map((event, index) => {
                 const items = forEvent(event.evidenceId)
                 return (
-                  <li key={event.evidenceId} className="py-3">
+                  <li
+                    key={event.evidenceId}
+                    className={`py-3 ${hiddenOnMobile(index, allEvents)}`}
+                  >
                     <div className="flex items-center gap-4">
                       <div className="flex w-12 shrink-0 flex-col items-center rounded-xl bg-canvas py-2">
                         <span className="text-caption text-muted">
@@ -147,7 +158,19 @@ export default function EventsSection({
                 )
               })}
             </ul>
+            <MobileMoreButton
+              total={visible.length}
+              expanded={allEvents}
+              onToggle={() => setAllEvents((open) => !open)}
+              controls={eventListId}
+            />
           </>
+        ) : seasonEvents.length > 0 ? (
+          // 아래에 시즌 행사가 바로 이어지므로 큰 빈 상태 대신 한 줄로 알린다
+          <p className="mt-4 flex items-center gap-2 text-caption text-muted">
+            <LuCalendar aria-hidden />
+            조건에 맞는 주변 행사가 없어서 시즌 행사를 보여드려요.
+          </p>
         ) : (
           <div className="mt-4">
             <EmptyState
@@ -160,38 +183,26 @@ export default function EventsSection({
         {!events.length && seasonEvents.length > 0 && (
           <div className="mt-4 rounded-xl bg-canvas p-4">
             <h3 className="text-body-strong">시즌 행사</h3>
-            <p className="text-caption text-muted">
-              주변 행사 대신 준비에 참고할 계절·명절 일정이에요.
-            </p>
+            {/* 한 줄씩이라 모바일에서도 전부 보여준다 */}
             <ul className="mt-2 flex flex-col divide-y divide-divider">
               {seasonEvents.map((event) => {
                 const start = dayjs(event.startDate)
                 const end = dayjs(event.endDate)
                 const daysLeft = start.diff(base, 'day')
                 return (
+                  // 한 줄: 상태 · 이름 · (오른쪽) 종류와 기간. 날짜 칸은 기간과 겹쳐서 뺐다
                   <li
                     key={event.evidenceId}
-                    className="flex items-center gap-4 py-3"
+                    className="flex flex-wrap items-center gap-x-2 gap-y-1 py-2"
                   >
-                    <div className="flex w-12 shrink-0 flex-col items-center rounded-xl bg-surface py-2">
-                      <span className="text-caption text-muted">
-                        {start.format('M월')}
-                      </span>
-                      <span className="text-item">{start.format('D')}</span>
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="flex flex-wrap items-center gap-x-2 text-item">
-                        <Tag color={daysLeft > 0 ? 'processing' : 'success'}>
-                          {daysLeft > 0 ? `D-${daysLeft}` : '진행 중'}
-                        </Tag>
-                        {event.label}
-                      </p>
-                      <p className="mt-1 text-caption text-muted">
-                        {seasonTypes[event.type]} · {start.format('M.D(ddd)')}
-                        {!end.isSame(start, 'day') &&
-                          ` ~ ${end.format('M.D(ddd)')}`}
-                      </p>
-                    </div>
+                    <Tag color={daysLeft > 0 ? 'processing' : 'success'}>
+                      {daysLeft > 0 ? `D-${daysLeft}` : '진행 중'}
+                    </Tag>
+                    <span className="text-body-strong">{event.label}</span>
+                    <span className="ml-auto text-caption whitespace-nowrap text-muted tabular-nums">
+                      {seasonTypes[event.type]} · {start.format('M.D')}
+                      {!end.isSame(start, 'day') && ` ~ ${end.format('M.D')}`}
+                    </span>
                   </li>
                 )
               })}
@@ -210,7 +221,6 @@ export default function EventsSection({
               analysisId={id}
               tag="행사"
               title="추천 할 일"
-              description="시즌 행사와 날씨에서 확인한 준비 항목이에요."
               items={others}
             />
           </div>

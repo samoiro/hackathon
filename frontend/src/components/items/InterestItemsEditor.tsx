@@ -113,9 +113,9 @@ export default function InterestItemsEditor({
               ))}
             </div>
             {/* 가득 찼을 때도 입력칸은 열어 두고, 왜 더 담기지 않는지 알려준다 */}
-            <p aria-live="polite" className="mt-3 text-caption text-muted">
+            <p aria-live="polite" className="mt-2 text-caption text-muted">
               {full
-                ? `${group.title}는 ${group.max}개까지 고를 수 있어요. 하나를 빼면 다른 품목을 담을 수 있어요.`
+                ? `${group.max}개까지 담을 수 있어요. 바꾸려면 하나를 빼 주세요.`
                 : group.note}
             </p>
           </div>

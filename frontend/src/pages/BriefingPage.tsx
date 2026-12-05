@@ -1,9 +1,10 @@
-import { Alert, Button, Card, Tag } from 'antd'
+import { Button, Card, Tag } from 'antd'
+import { useQueryClient } from '@tanstack/react-query'
 import { LuCheck, LuX } from 'react-icons/lu'
 import { useEffect } from 'react'
-import { useQueryClient } from '@tanstack/react-query'
-import { useAnalysis } from '@/lib/api/analysis'
-import type { AnalysisStep } from '@/lib/api/generated'
+import { useAnalysis, useStartAnalysis } from '@/lib/api/analysis'
+import { saveLastBriefing } from '@/lib/dashboard/todos'
+import type { AnalysisRequest, AnalysisStep } from '@/lib/api/generated'
 import {
   Navigate,
   useNavigate,
@@ -94,8 +95,11 @@ export default function BriefingPage() {
           entry.name.split('#')[0] === window.location.href.split('#')[0],
       )
   const query = useAnalysis(reloaded ? '' : id, true)
-  const analysis = query.data
   const client = useQueryClient()
+  // 입력 화면에서 바로 왔으면 같은 입력이 남아 있어 그대로 다시 시도할 수 있다
+  const input = client.getQueryData<AnalysisRequest>(['analysis-input', id])
+  const retry = useStartAnalysis()
+  const analysis = query.data
   const failed =
     query.isError ||
     analysis?.status === 'FAILED' ||
@@ -113,16 +117,22 @@ export default function BriefingPage() {
 
   useEffect(() => {
     if (!failed && analysis?.status === 'SUCCEEDED' && analysis.briefing) {
-      client.setQueryData(['last-briefing'], id)
+      saveLastBriefing(id)
       navigate(`/dashboard?id=${encodeURIComponent(id)}`, { replace: true })
     }
-  }, [analysis, client, failed, id, navigate])
+  }, [analysis, failed, id, navigate])
 
   if (reloaded || !id) return <Navigate to="/" replace />
   // 실패해도 바로 보내지 않고 실패 화면(우는 캐릭터·에러색 테두리)을 보여준다. 입력 화면으로 돌아가면 입력값이 그대로 채워진다
-  const failureMessage =
-    analysis?.failure?.message ||
-    '분석을 완료하지 못했어요. 입력 내용을 확인하고 다시 시도해 주세요.'
+  // 제목과 같은 말을 되풀이하지 않고, 무엇이 안 됐고 어떻게 하면 되는지만 한 줄로 알린다
+  const failureHelp = retry.isError
+    ? '다시 시작하지 못했어요. 잠시 후 다시 시도해 주세요.'
+    : analysis?.failure?.code === 'EXTERNAL_API_ERROR'
+      ? '연결된 AI 서비스가 잠시 응답하지 않았어요. 잠시 후 다시 시도해 주세요.'
+      : analysis?.failure?.message &&
+          analysis.failure.message !== '브리핑을 만들다가 멈췄어요'
+        ? analysis.failure.message
+        : '분석을 마치지 못했어요. 잠시 후 다시 시도해 주세요.'
 
   return (
     <AppLayout
@@ -143,6 +153,7 @@ export default function BriefingPage() {
               ? '브리핑을 만들다가 멈췄어요'
               : '이번 주의 기회와 주의할 신호를 찾고 있어요'}
           </h1>
+          {failed && <p className="mt-2 text-body text-muted">{failureHelp}</p>}
           <ul className="mt-4 flex flex-wrap justify-center gap-2">
             {chips.map((chip) => (
               <li
@@ -185,7 +196,7 @@ export default function BriefingPage() {
                 : 'waiting'
               const detail =
                 state === 'failed'
-                  ? analysis?.failure?.message
+                  ? undefined
                   : step.code === 'STORE_CHECK' && store
                     ? `${store.gu} · ${store.industry.name}`
                     : step.code === 'EVENT_SEARCH' && analysis?.eventSearch
@@ -216,9 +227,32 @@ export default function BriefingPage() {
           </ol>
 
           {failed ? (
-            <div className="mt-6 mb-4 flex flex-col gap-4">
-              <Alert type="error" showIcon title={failureMessage} />
-              <Button type="primary" block onClick={() => navigate('/')}>
+            <div className="mt-6 mb-4 flex flex-col gap-2">
+              {input && (
+                <Button
+                  type="primary"
+                  size="large"
+                  block
+                  loading={retry.isPending}
+                  onClick={() =>
+                    retry.mutate(input, {
+                      onSuccess: ({ analysisId }) =>
+                        navigate(
+                          `/briefing?id=${encodeURIComponent(analysisId)}`,
+                          { replace: true },
+                        ),
+                    })
+                  }
+                >
+                  다시 시도
+                </Button>
+              )}
+              <Button
+                type={input ? 'default' : 'primary'}
+                size="large"
+                block
+                onClick={() => navigate('/')}
+              >
                 입력 화면으로 돌아가기
               </Button>
             </div>

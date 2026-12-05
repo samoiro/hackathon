@@ -1,5 +1,7 @@
 import { App, Button, Tag } from 'antd'
+import MobileMoreButton from '@/components/common/MobileMoreButton'
 import DueBadge from '@/components/dashboard/DueBadge'
+import { hiddenOnMobile } from '@/lib/display/mobilePreview'
 import { useIsMobile } from '@/hooks/useIsMobile'
 import type { SuggestionResponse } from '@/lib/api/generated'
 import {
@@ -7,7 +9,7 @@ import {
   saveExcludedCard,
   useSuggestionFeedback,
 } from '@/lib/api/analysis'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { LuBan, LuCheck, LuPlus, LuThumbsUp } from 'react-icons/lu'
 import { TODO_LIMIT, useTodos } from '@/lib/dashboard/todos'
 import type { TodoTag } from '@/types/todo'
@@ -25,17 +27,17 @@ const toTodo = (item: SuggestionResponse, tag: TodoTag) => ({
 
 // 추천 할 일 카드(피드백 반영안): 제목 · 기대 효과 · 준비 기한, 아래 줄에 피드백과 추가.
 // 피드백은 PC에서 글자 버튼, 모바일에서 44px 아이콘 버튼(이름은 그대로 '도움돼요'·'해당 없어요')
-// 추가를 누르면 '오늘 확인할 일'에 들어가고, 다시 누르면 빠진다. 강추는 처음부터 담겨 있고 뺄 수 없다
+// 추가를 누르면 '오늘 확인할 일'에 들어가고, 다시 누르면 빠진다. 강추는 목록에 오지 않는다(상단·위젯에 있음)
 function RecommendationItem({
   item,
   analysisId,
   tag,
+  className = '',
 }: {
   item: SuggestionResponse
   analysisId: string
   tag: TodoTag
-  // 묶음 머리의 '전체 추가' 버튼 (행사별 묶음에는 없다)
-  bulkAdd?: boolean
+  className?: string
 }) {
   const { todos, add, remove } = useTodos()
   const mobile = useIsMobile()
@@ -93,35 +95,29 @@ function RecommendationItem({
 
   if (voteState === 'dismissed') {
     return (
-      <li className="rounded-xl border border-divider bg-surface p-4">
+      <li
+        className={`rounded-xl border border-divider bg-surface p-4 @min-[40rem]:last:odd:col-span-2 ${className}`}
+      >
         <p className="text-body-strong text-muted">{item.title}</p>
         <p className="mt-2 text-caption text-muted">
           해당 없어요로 표시했어요.
           <br />
           다음 브리핑부터 이 할 일은 빼 드릴게요.
         </p>
-        <Button
-          ref={undoRef}
-          type="link"
-          className="mt-3 h-auto p-0 font-semibold underline"
-          onClick={restore}
-        >
+        <Button ref={undoRef} size="small" className="mt-3" onClick={restore}>
           되돌리기
         </Button>
       </li>
     )
   }
 
-  const feedbackButton = mobile ? 'size-11 shrink-0' : 'text-muted'
+  const feedbackButton = mobile ? 'shrink-0' : 'text-muted'
 
   return (
-    <li className="rounded-xl border border-divider bg-surface p-4">
+    <li
+      className={`rounded-xl border border-divider bg-surface p-4 @min-[40rem]:last:odd:col-span-2 ${className}`}
+    >
       <p className="flex flex-wrap items-center gap-2 text-body-strong">
-        {item.recommended && (
-          <Tag color="#241a0d" variant="solid">
-            강추
-          </Tag>
-        )}
         {/* 근거가 적어 카드를 채우려고 넣은 할 일. 강추가 될 수 없다 */}
         {item.filled && <Tag>참고</Tag>}
         {item.title}
@@ -166,10 +162,10 @@ function RecommendationItem({
           </Button>
         </div>
         <Button
-          size={mobile ? 'middle' : 'small'}
+          size="small"
           aria-pressed={added}
-          // 12개가 차면 더 담을 수 없다. 강추는 오늘 확인할 일에서 뺄 수 없어 추가됨으로 고정한다
-          disabled={full || (added && item.recommended)}
+          // 12개가 차면 더 담을 수 없다
+          disabled={full}
           title={
             full ? `할 일은 ${TODO_LIMIT}개까지 담을 수 있어요` : undefined
           }
@@ -208,27 +204,29 @@ export default function RecommendationList({
   analysisId,
   tag,
   bulkAdd = true,
-  showFeedbackNote = false,
 }: {
   title: string
-  description: string
+  // 묶음마다 다른 정보(행사 시작일 등)가 있을 때만 쓴다
+  description?: string
   items: SuggestionResponse[]
   analysisId: string
   // 오늘 확인할 일에 붙는 분류
   tag: TodoTag
   // 묶음 머리의 '전체 추가' 버튼 (행사별 묶음에는 없다)
   bulkAdd?: boolean
-  // 같은 안내가 반복되지 않게 화면의 첫 목록에만 보여준다 (리뷰 F-07)
-  showFeedbackNote?: boolean
 }) {
   const { add } = useTodos()
+  const [expanded, setExpanded] = useState(false)
+  const listId = useId()
 
   return (
-    <section className="max-lg:border-t max-lg:border-divider max-lg:pt-4 lg:rounded-xl lg:bg-canvas lg:p-4">
+    <section className="@container max-lg:border-t max-lg:border-divider max-lg:pt-4 lg:rounded-xl lg:bg-canvas lg:p-4">
       <div className="flex items-center justify-between gap-3">
         <div>
           <h3 className="text-body-strong">{title}</h3>
-          <p className="text-caption text-muted">{description}</p>
+          {description && (
+            <p className="text-caption text-muted">{description}</p>
+          )}
         </div>
         {bulkAdd && (
           <Button
@@ -243,17 +241,27 @@ export default function RecommendationList({
           </Button>
         )}
       </div>
-      <ul className="mt-3 flex flex-col gap-2">
-        {items.map((item) => (
+      {/* 묶음이 넓으면(640px 이상) 추천 카드를 두 장씩 나란히 둔다. 홀수면 마지막 카드가 두 칸을 다 쓴다 */}
+      <ul
+        id={listId}
+        className="mt-3 grid grid-cols-[minmax(0,1fr)] gap-2 @min-[40rem]:grid-cols-2"
+      >
+        {items.map((item, index) => (
           <RecommendationItem
             key={item.cardKey}
             analysisId={analysisId}
             item={item}
             tag={tag}
+            className={hiddenOnMobile(index, expanded)}
           />
         ))}
       </ul>
-      {showFeedbackNote && <FeedbackLegend />}
+      <MobileMoreButton
+        total={items.length}
+        expanded={expanded}
+        onToggle={() => setExpanded((open) => !open)}
+        controls={listId}
+      />
     </section>
   )
 }
