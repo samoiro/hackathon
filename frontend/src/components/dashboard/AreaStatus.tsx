@@ -230,7 +230,7 @@ export default function AreaStatus({
             className="max-w-full min-w-0"
             popupMatchSelectWidth={260}
             prefix={<LuMapPin aria-hidden />}
-            suffixIcon={<LuChevronDown aria-hidden />}
+            suffix={<LuChevronDown aria-hidden />}
             placeholder="장소를 선택해 주세요"
             value={selected?.code}
             onChange={setSelectedCode}

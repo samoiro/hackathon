@@ -1,0 +1,474 @@
+{
+  "analysisId": "demo-cafe",
+  "status": "SUCCEEDED",
+  "baseTime": "2026-12-06T02:50:42+09:00",
+  "store": {
+    "name": "학림다방",
+    "roadAddress": "서울 종로구 대학로 119",
+    "gu": "종로구",
+    "areaLabel": "혜화동 · 혜화역 인근",
+    "industry": {
+      "id": 1,
+      "category": "음식점",
+      "name": "카페"
+    },
+    "operationType": "STORE",
+    "ingredients": [
+      {
+        "id": 117,
+        "name": "우유"
+      },
+      {
+        "id": 247,
+        "name": "딸기"
+      },
+      {
+        "id": 45,
+        "name": "바나나"
+      }
+    ],
+    "supplies": [
+      {
+        "id": 45,
+        "name": "테이크아웃 컵"
+      },
+      {
+        "id": 47,
+        "name": "빨대"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "code": "STORE_CHECK",
+      "status": "DONE"
+    },
+    {
+      "code": "EVENT_SEARCH",
+      "status": "DONE"
+    },
+    {
+      "code": "PRICE_LOOKUP",
+      "status": "DONE"
+    },
+    {
+      "code": "TASK_GENERATION",
+      "status": "DONE"
+    }
+  ],
+  "eventSearch": {
+    "days": 7,
+    "baseDate": "2026-12-06",
+    "count": 5,
+    "source": "CULTURAL_EVENT"
+  },
+  "failure": null,
+  "briefing": {
+    "events": [
+      {
+        "evidenceId": "E1",
+        "title": "[청소년극 단막극 연작] 동물X사람X공룡",
+        "category": "연극",
+        "trigger": "PERFORMANCE",
+        "place": "아르코꿈밭극장",
+        "startDate": "2026-12-01",
+        "endDate": "2026-12-13",
+        "timeText": "평일 19:30｜토 15:00·19:00｜일 15:00 (월 공연없음) ※ 12.9.(수) 15시 유스데이",
+        "status": "ONGOING",
+        "distanceM": 182,
+        "walkMinutes": 3,
+        "isFree": true,
+        "latitude": 37.5820571199944,
+        "longitude": 127.00371635053,
+        "sourceUrl": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=160314&menuNo=200008"
+      },
+      {
+        "evidenceId": "E2",
+        "title": "연극 [카즈오カズオ]",
+        "category": "연극",
+        "trigger": "PERFORMANCE",
+        "place": "대학로 소극장 예술공간 혜화 B1",
+        "startDate": "2026-12-03",
+        "endDate": "2026-12-13",
+        "timeText": "평일 19:30 주말 15:00 (매주 토요일 15:00, 19:00 2회차)",
+        "status": "ONGOING",
+        "distanceM": 529,
+        "walkMinutes": 8,
+        "isFree": false,
+        "latitude": 37.5866272854666,
+        "longitude": 127.000475979187,
+        "sourceUrl": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=160227&menuNo=200008"
+      },
+      {
+        "evidenceId": "E3",
+        "title": "[종로문화재단] 연말가족공연 [산타찾기]",
+        "category": "연극",
+        "trigger": "PERFORMANCE",
+        "place": "아이들극장",
+        "startDate": "2026-12-04",
+        "endDate": "2026-12-25",
+        "timeText": "금 19:30 / 크리스마스이브 19:30 / 토·일·크리스마스 13:00, 16:00",
+        "status": "ONGOING",
+        "distanceM": 973,
+        "walkMinutes": 15,
+        "isFree": false,
+        "latitude": 37.59029701704756,
+        "longitude": 126.99830160838778,
+        "sourceUrl": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=160351&menuNo=200008"
+      },
+      {
+        "evidenceId": "E4",
+        "title": "[서울돈화문국악당] 오드리 [세 대의 가야금, 하나의 장면]",
+        "category": "국악",
+        "trigger": "PERFORMANCE",
+        "place": "서울돈화문국악당",
+        "startDate": "2026-12-09",
+        "endDate": "2026-12-09",
+        "timeText": "수 19:30",
+        "status": "UPCOMING",
+        "distanceM": 1097,
+        "walkMinutes": 17,
+        "isFree": false,
+        "latitude": 37.5772502822,
+        "longitude": 126.9907306641,
+        "sourceUrl": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=160154&menuNo=200008"
+      },
+      {
+        "evidenceId": "E5",
+        "title": "김빛나 작곡·아쟁발표회 Meta-message Ⅲ [시간이력지도 TIME GRAPH]",
+        "category": "국악",
+        "trigger": "PERFORMANCE",
+        "place": "서울돈화문국악당",
+        "startDate": "2026-12-11",
+        "endDate": "2026-12-11",
+        "timeText": "19:30",
+        "status": "UPCOMING",
+        "distanceM": 1097,
+        "walkMinutes": 17,
+        "isFree": false,
+        "latitude": 37.5772502822,
+        "longitude": 126.9907306641,
+        "sourceUrl": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=160388&menuNo=200008"
+      }
+    ],
+    "seasonEvents": [],
+    "weather": {
+      "evidenceId": "W1",
+      "regionCode": "1111065000",
+      "impacts": ["RAIN_SNOW"],
+      "warnings": [],
+      "forecasts": [
+        {
+          "date": "2026-12-06",
+          "dayPart": "AM",
+          "sky": "흐림",
+          "minTemperature": 9.0,
+          "maxTemperature": null,
+          "precipitationChance": 30
+        },
+        {
+          "date": "2026-12-06",
+          "dayPart": "PM",
+          "sky": "흐리고 비",
+          "minTemperature": null,
+          "maxTemperature": 15.0,
+          "precipitationChance": 60
+        },
+        {
+          "date": "2026-12-07",
+          "dayPart": "AM",
+          "sky": "흐리고 비",
+          "minTemperature": 10.0,
+          "maxTemperature": null,
+          "precipitationChance": 60
+        },
+        {
+          "date": "2026-12-07",
+          "dayPart": "PM",
+          "sky": "흐리고 비",
+          "minTemperature": null,
+          "maxTemperature": 12.0,
+          "precipitationChance": 60
+        },
+        {
+          "date": "2026-12-08",
+          "dayPart": "AM",
+          "sky": "흐리고 비",
+          "minTemperature": 8.0,
+          "maxTemperature": null,
+          "precipitationChance": 60
+        },
+        {
+          "date": "2026-12-08",
+          "dayPart": "PM",
+          "sky": "흐리고 비",
+          "minTemperature": null,
+          "maxTemperature": 10.0,
+          "precipitationChance": 60
+        },
+        {
+          "date": "2026-12-09",
+          "dayPart": "AM",
+          "sky": "흐리고 비",
+          "minTemperature": 6.0,
+          "maxTemperature": null,
+          "precipitationChance": 60
+        },
+        {
+          "date": "2026-12-09",
+          "dayPart": "PM",
+          "sky": "흐리고 비",
+          "minTemperature": null,
+          "maxTemperature": 8.0,
+          "precipitationChance": 60
+        },
+        {
+          "date": "2026-12-10",
+          "dayPart": "AM",
+          "sky": "흐리고 비",
+          "minTemperature": 4.0,
+          "maxTemperature": null,
+          "precipitationChance": 60
+        }
+      ],
+      "checkedAt": "2026-12-05T17:50:42Z",
+      "impactStarts": [
+        {
+          "impact": "RAIN_SNOW",
+          "date": "2026-12-06"
+        }
+      ]
+    },
+    "ingredients": [
+      {
+        "evidenceId": "R1",
+        "itemId": 117,
+        "name": "우유",
+        "grade": "흰우유",
+        "unit": "1L",
+        "baseDate": "2026-11-20",
+        "price": 2965,
+        "weeklyPrices": [2960, 2952, 2967, 2964, 2965],
+        "change1w": {
+          "amount": 1,
+          "percent": 0.0
+        },
+        "change4w": {
+          "amount": 5,
+          "percent": 0.2
+        },
+        "trend": "FLAT",
+        "consecutiveWeeks": 0,
+        "priceStage": "STABLE"
+      },
+      {
+        "evidenceId": "R2",
+        "itemId": 247,
+        "name": "딸기",
+        "grade": "중품",
+        "unit": "500g",
+        "baseDate": "2026-11-20",
+        "price": 14525,
+        "weeklyPrices": [null, null, null, null, 14525],
+        "change1w": null,
+        "change4w": null,
+        "trend": null,
+        "consecutiveWeeks": null,
+        "priceStage": null
+      },
+      {
+        "evidenceId": "R3",
+        "itemId": 45,
+        "name": "바나나",
+        "grade": "중품",
+        "unit": "100g",
+        "baseDate": "2026-11-20",
+        "price": 269,
+        "weeklyPrices": [283, 272, 263, 248, 269],
+        "change1w": {
+          "amount": 21,
+          "percent": 8.5
+        },
+        "change4w": {
+          "amount": -14,
+          "percent": -4.9
+        },
+        "trend": "UP",
+        "consecutiveWeeks": 1,
+        "priceStage": "STABLE"
+      }
+    ],
+    "supplies": [
+      {
+        "evidenceId": "S1",
+        "itemId": 45,
+        "name": "테이크아웃 컵",
+        "demand": "UP",
+        "prepareBy": "2026-12-06",
+        "leadDays": 7,
+        "triggerLabel": "공연",
+        "triggerEvidenceId": "E1"
+      },
+      {
+        "evidenceId": null,
+        "itemId": 47,
+        "name": "빨대",
+        "demand": null,
+        "prepareBy": null,
+        "leadDays": null,
+        "triggerLabel": null,
+        "triggerEvidenceId": null
+      }
+    ],
+    "suggestions": [
+      {
+        "id": 1,
+        "cardKey": "EVENT:STAFFING:-",
+        "category": "EVENT",
+        "taskType": "STAFFING",
+        "itemId": null,
+        "title": "공연 시간대 근무 배치 정하기",
+        "reason": "12.1(화)~12.13(일) 182m 거리에서 연극 등 행사 3건이 있어요.",
+        "dueDate": "2026-12-06",
+        "expectedEffect": "공연이 있는 오후부터 밤까지 붐비는 시간에 일손을 맞춰 두는 데 도움이 될 수 있어요.",
+        "subTasks": [
+          "14~23시 근무자 배치 짜기",
+          "붐비는 시간 휴게 순서 정하기",
+          "12.13(일)까지 근무표 공유"
+        ],
+        "recommended": true,
+        "filled": false,
+        "evidenceIds": ["E1", "E2", "E3"]
+      },
+      {
+        "id": 2,
+        "cardKey": "EVENT:STOCK:-",
+        "category": "EVENT",
+        "taskType": "STOCK",
+        "itemId": null,
+        "title": "공연 전후 인기 음료 재고 점검",
+        "reason": "12.1(화)~12.13(일) 182m 거리에서 연극 등 행사 3건이 있어요.",
+        "dueDate": "2026-12-06",
+        "expectedEffect": "공연 시간대에 많이 찾는 메뉴가 떨어지지 않게 준비하는 데 도움이 될 수 있어요.",
+        "subTasks": [
+          "14~23시 잘 나가는 음료 확인",
+          "우유 남은 양 세어 보기",
+          "부족한 메뉴 재료 미리 주문"
+        ],
+        "recommended": false,
+        "filled": false,
+        "evidenceIds": ["E1", "E2", "E3"]
+      },
+      {
+        "id": 3,
+        "cardKey": "EVENT:PICKUP:-",
+        "category": "EVENT",
+        "taskType": "PICKUP",
+        "itemId": null,
+        "title": "공연 손님 미리 주문 안내",
+        "reason": "12.1(화)~12.13(일) 182m 거리에서 연극 등 행사 3건이 있어요.",
+        "dueDate": "2026-12-06",
+        "expectedEffect": "공연 시간에 맞춰 오는 손님이 기다리는 시간을 줄이도록 준비하는 데 도움이 될 수 있어요.",
+        "subTasks": [
+          "미리 주문 안내문 만들기",
+          "14~23시 픽업 자리 정하기",
+          "계산대에 안내문 붙이기"
+        ],
+        "recommended": false,
+        "filled": false,
+        "evidenceIds": ["E1", "E2", "E3"]
+      },
+      {
+        "id": 4,
+        "cardKey": "EVENT:PACKING:-",
+        "category": "EVENT",
+        "taskType": "PACKING",
+        "itemId": null,
+        "title": "포장 손님 대기 동선 점검",
+        "reason": "12.4(금)~12.25(금) 973m 거리에서 연극이 진행 중이에요.",
+        "dueDate": "2026-12-06",
+        "expectedEffect": "공연장 근처에서 포장 손님이 몰리는 시간에 줄이 엉키지 않게 대비하는 데 도움이 될 수 있어요.",
+        "subTasks": [
+          "12~23시 포장 줄 서는 곳 정하기",
+          "포장 음료 받는 자리 나누기",
+          "12.25(금)까지 동선 표시 유지"
+        ],
+        "recommended": false,
+        "filled": true,
+        "evidenceIds": ["E3"]
+      },
+      {
+        "id": 5,
+        "cardKey": "INGREDIENT:ORDER_PLAN:247",
+        "category": "INGREDIENT",
+        "taskType": "ORDER_PLAN",
+        "itemId": 247,
+        "title": "딸기 발주량 점검",
+        "reason": "딸기는 12월 제철이에요.",
+        "dueDate": null,
+        "expectedEffect": "제철을 맞은 딸기를 알맞은 양으로 준비하는 데 도움이 될 수 있어요.",
+        "subTasks": [
+          "딸기 지난주 사용량 확인",
+          "딸기 들어가는 메뉴 정리",
+          "이번 주 딸기 발주량 정하기"
+        ],
+        "recommended": true,
+        "filled": false,
+        "evidenceIds": ["R2"]
+      },
+      {
+        "id": 6,
+        "cardKey": "SUPPLY:RESTOCK:45",
+        "category": "SUPPLY",
+        "taskType": "RESTOCK",
+        "itemId": 45,
+        "title": "테이크아웃 컵 재고 채우기",
+        "reason": "공연 준비는 12.6(일)까지예요.",
+        "dueDate": "2026-12-06",
+        "expectedEffect": "공연 손님이 오는 시기에 쓰임이 늘 수 있는 컵을 준비 마감 전에 채워 두는 데 도움이 될 수 있어요.",
+        "subTasks": [
+          "테이크아웃 컵 남은 수량 세기",
+          "12.6(일)까지 부족분 주문",
+          "컵 보관 자리 정리하기"
+        ],
+        "recommended": true,
+        "filled": false,
+        "evidenceIds": ["S1", "E1"]
+      }
+    ],
+    "sources": [
+      {
+        "name": "서울시 문화행사 정보",
+        "provider": "서울 열린데이터광장",
+        "updateCycle": "매일 갱신",
+        "baseDate": null,
+        "checkedAt": "2026-12-05T17:50:42Z",
+        "url": "https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do"
+      },
+      {
+        "name": "기념일·학사·시즌 일정",
+        "provider": "우주항공청 월력요항·학사일정 정리",
+        "updateCycle": "매년 갱신",
+        "baseDate": null,
+        "checkedAt": "2026-12-05T17:50:42Z",
+        "url": null
+      },
+      {
+        "name": "단기예보",
+        "provider": "기상청 (공공데이터포털)",
+        "updateCycle": "하루 8번 갱신",
+        "baseDate": null,
+        "checkedAt": "2026-12-05T17:50:42Z",
+        "url": "https://www.data.go.kr/data/15084084/openapi.do"
+      },
+      {
+        "name": "농산물 가격 추이",
+        "provider": "한국농수산식품유통공사",
+        "updateCycle": "매일 갱신",
+        "baseDate": "2026-11-20",
+        "checkedAt": "2026-12-05T17:50:42Z",
+        "url": "https://www.data.go.kr/data/15156069/openapi.do"
+      }
+    ]
+  }
+}

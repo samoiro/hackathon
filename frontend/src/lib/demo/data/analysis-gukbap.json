@@ -1,0 +1,463 @@
+{
+  "analysisId": "demo-gukbap",
+  "status": "SUCCEEDED",
+  "baseTime": "2026-12-06T00:56:29+09:00",
+  "store": {
+    "name": "이문설농탕",
+    "roadAddress": "서울 종로구 우정국로 38-13",
+    "gu": "종로구",
+    "areaLabel": "종로동 · 인사동 인근",
+    "industry": {
+      "id": 3,
+      "category": "음식점",
+      "name": "한식·국밥"
+    },
+    "operationType": "BOTH",
+    "ingredients": [
+      {
+        "id": 1,
+        "name": "쌀"
+      },
+      {
+        "id": 112,
+        "name": "돼지"
+      },
+      {
+        "id": 26,
+        "name": "파"
+      }
+    ],
+    "supplies": [
+      {
+        "id": 72,
+        "name": "국물 포장 용기"
+      },
+      {
+        "id": 5,
+        "name": "배달 봉투"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "code": "STORE_CHECK",
+      "status": "DONE"
+    },
+    {
+      "code": "EVENT_SEARCH",
+      "status": "DONE"
+    },
+    {
+      "code": "PRICE_LOOKUP",
+      "status": "DONE"
+    },
+    {
+      "code": "TASK_GENERATION",
+      "status": "DONE"
+    }
+  ],
+  "eventSearch": {
+    "days": 7,
+    "baseDate": "2026-12-06",
+    "count": 4,
+    "source": "CULTURAL_EVENT"
+  },
+  "failure": null,
+  "briefing": {
+    "events": [
+      {
+        "evidenceId": "E1",
+        "title": "[서울시] 2026 서울라이트 광화문 [윤슬 : 시간의 수면]",
+        "category": "축제-문화/예술",
+        "trigger": "FESTIVAL",
+        "place": "광화문광장 북측",
+        "startDate": "2026-12-11",
+        "endDate": "2027-01-10",
+        "timeText": "18:00~23:00",
+        "status": "UPCOMING",
+        "distanceM": 691,
+        "walkMinutes": 11,
+        "isFree": true,
+        "latitude": 37.5718478584908,
+        "longitude": 126.976168275947,
+        "sourceUrl": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=160015&menuNo=200010"
+      },
+      {
+        "evidenceId": "E2",
+        "title": "비바챔버앙상블 제7회 정기연주회",
+        "category": "클래식",
+        "trigger": "PERFORMANCE",
+        "place": "세종문화회관 체임버홀",
+        "startDate": "2026-12-09",
+        "endDate": "2026-12-09",
+        "timeText": "19:30~21:30",
+        "status": "UPCOMING",
+        "distanceM": 719,
+        "walkMinutes": 11,
+        "isFree": true,
+        "latitude": 37.57260128068914,
+        "longitude": 126.97577534746529,
+        "sourceUrl": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=160196&menuNo=200008"
+      },
+      {
+        "evidenceId": "E3",
+        "title": "[서울돈화문국악당] 오드리 [세 대의 가야금, 하나의 장면]",
+        "category": "국악",
+        "trigger": "PERFORMANCE",
+        "place": "서울돈화문국악당",
+        "startDate": "2026-12-09",
+        "endDate": "2026-12-09",
+        "timeText": "수 19:30",
+        "status": "UPCOMING",
+        "distanceM": 784,
+        "walkMinutes": 12,
+        "isFree": false,
+        "latitude": 37.5772502822,
+        "longitude": 126.9907306641,
+        "sourceUrl": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=160154&menuNo=200008"
+      },
+      {
+        "evidenceId": "E4",
+        "title": "김빛나 작곡·아쟁발표회 Meta-message Ⅲ [시간이력지도 TIME GRAPH]",
+        "category": "국악",
+        "trigger": "PERFORMANCE",
+        "place": "서울돈화문국악당",
+        "startDate": "2026-12-11",
+        "endDate": "2026-12-11",
+        "timeText": "19:30",
+        "status": "UPCOMING",
+        "distanceM": 784,
+        "walkMinutes": 12,
+        "isFree": false,
+        "latitude": 37.5772502822,
+        "longitude": 126.9907306641,
+        "sourceUrl": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=160388&menuNo=200008"
+      }
+    ],
+    "seasonEvents": [],
+    "weather": {
+      "evidenceId": "W1",
+      "regionCode": "1111061500",
+      "impacts": ["RAIN_SNOW"],
+      "warnings": [],
+      "forecasts": [
+        {
+          "date": "2026-12-06",
+          "dayPart": "AM",
+          "sky": "흐리고 비",
+          "minTemperature": 9.0,
+          "maxTemperature": null,
+          "precipitationChance": 90
+        },
+        {
+          "date": "2026-12-06",
+          "dayPart": "PM",
+          "sky": "흐리고 비",
+          "minTemperature": null,
+          "maxTemperature": 15.0,
+          "precipitationChance": 60
+        },
+        {
+          "date": "2026-12-07",
+          "dayPart": "AM",
+          "sky": "흐리고 비",
+          "minTemperature": 10.0,
+          "maxTemperature": null,
+          "precipitationChance": 60
+        },
+        {
+          "date": "2026-12-07",
+          "dayPart": "PM",
+          "sky": "흐리고 비",
+          "minTemperature": null,
+          "maxTemperature": 12.0,
+          "precipitationChance": 60
+        },
+        {
+          "date": "2026-12-08",
+          "dayPart": "AM",
+          "sky": "흐리고 비",
+          "minTemperature": 8.0,
+          "maxTemperature": null,
+          "precipitationChance": 60
+        },
+        {
+          "date": "2026-12-08",
+          "dayPart": "PM",
+          "sky": "흐리고 비",
+          "minTemperature": null,
+          "maxTemperature": 10.0,
+          "precipitationChance": 60
+        },
+        {
+          "date": "2026-12-09",
+          "dayPart": "AM",
+          "sky": "흐리고 비",
+          "minTemperature": 6.0,
+          "maxTemperature": null,
+          "precipitationChance": 60
+        },
+        {
+          "date": "2026-12-09",
+          "dayPart": "PM",
+          "sky": "흐리고 비",
+          "minTemperature": null,
+          "maxTemperature": 8.0,
+          "precipitationChance": 60
+        },
+        {
+          "date": "2026-12-10",
+          "dayPart": "AM",
+          "sky": "흐리고 비",
+          "minTemperature": 4.0,
+          "maxTemperature": null,
+          "precipitationChance": 60
+        }
+      ],
+      "checkedAt": "2026-12-05T15:56:29Z",
+      "impactStarts": [
+        {
+          "impact": "RAIN_SNOW",
+          "date": "2026-12-06"
+        }
+      ]
+    },
+    "ingredients": [
+      {
+        "evidenceId": "R1",
+        "itemId": 1,
+        "name": "쌀",
+        "grade": "상품",
+        "unit": "10kg",
+        "baseDate": "2026-11-20",
+        "price": 35282,
+        "weeklyPrices": [35544, 35472, 34796, 35622, 35282],
+        "change1w": {
+          "amount": -340,
+          "percent": -1.0
+        },
+        "change4w": {
+          "amount": -262,
+          "percent": -0.7
+        },
+        "trend": "DOWN",
+        "consecutiveWeeks": 1,
+        "priceStage": "STABLE"
+      },
+      {
+        "evidenceId": "R2",
+        "itemId": 112,
+        "name": "돼지",
+        "grade": "앞다리",
+        "unit": "100g",
+        "baseDate": "2026-11-20",
+        "price": 1534,
+        "weeklyPrices": [1674, 1632, 1601, 1556, 1534],
+        "change1w": {
+          "amount": -22,
+          "percent": -1.4
+        },
+        "change4w": {
+          "amount": -140,
+          "percent": -8.4
+        },
+        "trend": "DOWN",
+        "consecutiveWeeks": 4,
+        "priceStage": "SEVERE_LOW"
+      },
+      {
+        "evidenceId": "R3",
+        "itemId": 26,
+        "name": "파",
+        "grade": "상품",
+        "unit": "1kg",
+        "baseDate": "2026-11-20",
+        "price": 2489,
+        "weeklyPrices": [2784, 2274, 2597, 2297, 2489],
+        "change1w": {
+          "amount": 192,
+          "percent": 8.4
+        },
+        "change4w": {
+          "amount": -295,
+          "percent": -10.6
+        },
+        "trend": "UP",
+        "consecutiveWeeks": 1,
+        "priceStage": "STABLE"
+      }
+    ],
+    "supplies": [
+      {
+        "evidenceId": null,
+        "itemId": 72,
+        "name": "국물 포장 용기",
+        "demand": null,
+        "prepareBy": null,
+        "leadDays": null,
+        "triggerLabel": null,
+        "triggerEvidenceId": null
+      },
+      {
+        "evidenceId": "S1",
+        "itemId": 5,
+        "name": "배달 봉투",
+        "demand": "UP",
+        "prepareBy": "2026-12-06",
+        "leadDays": 1,
+        "triggerLabel": "비",
+        "triggerEvidenceId": "W1"
+      }
+    ],
+    "suggestions": [
+      {
+        "id": 1,
+        "cardKey": "EVENT:STAFFING:-",
+        "category": "EVENT",
+        "taskType": "STAFFING",
+        "itemId": null,
+        "title": "공연 저녁 근무 배치 정하기",
+        "reason": "12.9(수) 719m 거리에서 클래식 등 행사 3건이 있어요.",
+        "dueDate": "2026-12-09",
+        "expectedEffect": "공연이 있는 저녁 시간에 홀과 배달을 나눠 맡을 사람을 정해 둘 수 있어요.",
+        "subTasks": [
+          "12.9(수) 18~23시 근무자 확인",
+          "홀·배달 담당 나누기",
+          "12.11(금) 17~24시 인력 점검"
+        ],
+        "recommended": true,
+        "filled": false,
+        "evidenceIds": ["E2", "E3", "E1"]
+      },
+      {
+        "id": 2,
+        "cardKey": "EVENT:STOCK:-",
+        "category": "EVENT",
+        "taskType": "STOCK",
+        "itemId": null,
+        "title": "공연 저녁 국밥 재고 점검",
+        "reason": "12.9(수) 719m 거리에서 클래식 등 행사 3건이 있어요.",
+        "dueDate": "2026-12-09",
+        "expectedEffect": "공연이 있는 저녁에 많이 나갈 메뉴를 미리 챙겨 둘 수 있어요.",
+        "subTasks": [
+          "12.9(수) 저녁 국밥 준비량 정하기",
+          "국밥 고기·육수 재고 확인",
+          "12.11(금) 전 추가 준비량 보기"
+        ],
+        "recommended": false,
+        "filled": false,
+        "evidenceIds": ["E2", "E3", "E1"]
+      },
+      {
+        "id": 3,
+        "cardKey": "EVENT:HOURS:-",
+        "category": "EVENT",
+        "taskType": "HOURS",
+        "itemId": null,
+        "title": "공연 저녁 영업시간 안내",
+        "reason": "12.9(수) 719m 거리에서 클래식 등 행사 2건이 있어요.",
+        "dueDate": "2026-12-09",
+        "expectedEffect": "공연이 있는 저녁 시간에 맞춰 영업시간을 미리 알릴 수 있어요.",
+        "subTasks": [
+          "12.9(수) 18~23시 운영 여부 정하기",
+          "가게 입구에 영업시간 안내문 붙이기",
+          "12.11(금) 17~24시 운영 확인"
+        ],
+        "recommended": false,
+        "filled": false,
+        "evidenceIds": ["E2", "E1"]
+      },
+      {
+        "id": 4,
+        "cardKey": "INGREDIENT:ORDER_PLAN:26",
+        "category": "INGREDIENT",
+        "taskType": "ORDER_PLAN",
+        "itemId": 26,
+        "title": "파 발주량 점검",
+        "reason": "파는 12월 제철이에요.",
+        "dueDate": null,
+        "expectedEffect": "제철인 파를 필요한 만큼 들여놓는 데 도움이 될 수 있어요.",
+        "subTasks": [
+          "국밥에 쓰는 파 사용량 확인",
+          "이번 주 파 발주량 정하기",
+          "남는 파 보관 방법 살펴보기"
+        ],
+        "recommended": true,
+        "filled": false,
+        "evidenceIds": ["R3"]
+      },
+      {
+        "id": 5,
+        "cardKey": "INGREDIENT:ORDER_PLAN:112",
+        "category": "INGREDIENT",
+        "taskType": "ORDER_PLAN",
+        "itemId": 112,
+        "title": "돼지 앞다리 발주량 점검",
+        "reason": "돼지가 4주 전보다 8.4% 내렸어요.",
+        "dueDate": null,
+        "expectedEffect": "가격이 많이 내린 돼지 앞다리를 발주에 반영하는 데 도움이 될 수 있어요.",
+        "subTasks": [
+          "거래처에 앞다리 현재 단가 묻기",
+          "국밥 고기 사용량 계산하기",
+          "앞다리 발주량 늘릴지 정하기"
+        ],
+        "recommended": false,
+        "filled": false,
+        "evidenceIds": ["R2"]
+      },
+      {
+        "id": 6,
+        "cardKey": "SUPPLY:RESTOCK:5",
+        "category": "SUPPLY",
+        "taskType": "RESTOCK",
+        "itemId": 5,
+        "title": "배달 봉투 재고 채우기",
+        "reason": "비 준비는 12.6(일)까지예요.",
+        "dueDate": "2026-12-06",
+        "expectedEffect": "비 오는 날 배달 주문에 쓸 봉투를 미리 채워 둘 수 있어요.",
+        "subTasks": [
+          "12.6(일)까지 배달 봉투 남은 양 확인",
+          "부족한 배달 봉투 주문하기",
+          "비 올 때 쓸 봉투 앞쪽에 두기"
+        ],
+        "recommended": true,
+        "filled": false,
+        "evidenceIds": ["S1", "W1"]
+      }
+    ],
+    "sources": [
+      {
+        "name": "서울시 문화행사 정보",
+        "provider": "서울 열린데이터광장",
+        "updateCycle": "매일 갱신",
+        "baseDate": null,
+        "checkedAt": "2026-12-05T15:56:29Z",
+        "url": "https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do"
+      },
+      {
+        "name": "기념일·학사·시즌 일정",
+        "provider": "우주항공청 월력요항·학사일정 정리",
+        "updateCycle": "매년 갱신",
+        "baseDate": null,
+        "checkedAt": "2026-12-05T15:56:29Z",
+        "url": null
+      },
+      {
+        "name": "단기예보",
+        "provider": "기상청 (공공데이터포털)",
+        "updateCycle": "하루 8번 갱신",
+        "baseDate": null,
+        "checkedAt": "2026-12-05T15:56:29Z",
+        "url": "https://www.data.go.kr/data/15084084/openapi.do"
+      },
+      {
+        "name": "농산물 가격 추이",
+        "provider": "한국농수산식품유통공사",
+        "updateCycle": "매일 갱신",
+        "baseDate": "2026-11-20",
+        "checkedAt": "2026-12-05T15:56:29Z",
+        "url": "https://www.data.go.kr/data/15156069/openapi.do"
+      }
+    ]
+  }
+}

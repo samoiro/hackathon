@@ -131,7 +131,8 @@ export default function DashboardHero({
       icon: LuCalendarDays,
       href: '#events',
       title: [
-        `${dayjs(event.startDate).format('ddd')} ${event.timeText?.split('–')[0] ?? ''} ${event.title} ${event.distanceM}m`,
+        // 시간 원문은 '화 평일 19:30 | 토 15:00…'처럼 길 수 있어 첫 시각만 쓴다
+        `${dayjs(event.startDate).format('ddd')} ${event.timeText?.match(/\d{1,2}:\d{2}/)?.[0] ?? ''} ${event.title} ${event.distanceM}m`,
         nextEvent &&
           `${nextEvent.title} ${nextEvent.status === 'ONGOING' ? '진행 중' : '예정'}`,
       ]

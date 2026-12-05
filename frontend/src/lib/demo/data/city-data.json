@@ -1,0 +1,1179 @@
+{
+  "인사동": {
+    "areaCode": "POI078",
+    "areaName": "인사동",
+    "observedAt": "2026-12-06T02:15:00+09:00",
+    "congestion": "RELAXED",
+    "populationMin": 3500,
+    "populationMax": 4000,
+    "malePercent": 59.4,
+    "femalePercent": 40.6,
+    "forecasts": [
+      {
+        "time": "2026-12-06T03:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 3500,
+        "populationMax": 4000
+      },
+      {
+        "time": "2026-12-06T04:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 3000,
+        "populationMax": 3500
+      },
+      {
+        "time": "2026-12-06T05:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 3000,
+        "populationMax": 3500
+      },
+      {
+        "time": "2026-12-06T06:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 3000,
+        "populationMax": 3500
+      },
+      {
+        "time": "2026-12-06T07:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 3000,
+        "populationMax": 3500
+      },
+      {
+        "time": "2026-12-06T08:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 4000,
+        "populationMax": 4500
+      },
+      {
+        "time": "2026-12-06T09:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 4500,
+        "populationMax": 5000
+      },
+      {
+        "time": "2026-12-06T10:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 6000,
+        "populationMax": 6500
+      },
+      {
+        "time": "2026-12-06T11:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 7500,
+        "populationMax": 8000
+      },
+      {
+        "time": "2026-12-06T12:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 10000,
+        "populationMax": 12000
+      },
+      {
+        "time": "2026-12-06T13:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 10000,
+        "populationMax": 12000
+      },
+      {
+        "time": "2026-12-06T14:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 12000,
+        "populationMax": 14000
+      }
+    ],
+    "consumptionRatios": [
+      {
+        "ageGroup": 10,
+        "percent": 0.0
+      },
+      {
+        "ageGroup": 20,
+        "percent": 0.0
+      },
+      {
+        "ageGroup": 30,
+        "percent": 100.0
+      },
+      {
+        "ageGroup": 40,
+        "percent": 0.0
+      },
+      {
+        "ageGroup": 50,
+        "percent": 0.0
+      },
+      {
+        "ageGroup": 60,
+        "percent": 0.0
+      }
+    ],
+    "events": [
+      {
+        "name": "[서울우리소리박물관] 2026 자율학습 프로그램 [우리소리 친구들]",
+        "latitude": 37.577157928122,
+        "longitude": 126.989622047178
+      },
+      {
+        "name": "[서울우리소리박물관] 2026 서울우리소리박물관 기획전 [다시， 아리랑]",
+        "latitude": 37.577157928122,
+        "longitude": 126.989622047178
+      },
+      {
+        "name": "[서울역사박물관] 태화관_시간을 잇는 공간",
+        "latitude": 37.57189081127559,
+        "longitude": 126.98338815886143
+      },
+      {
+        "name": "[서울역사박물관] 다시 모은 조각들， 인사동의 시간",
+        "latitude": 37.5707849313822,
+        "longitude": 126.986198735519
+      },
+      {
+        "name": "[미림아트갤러리] 정지현 개인전 《느린 기도 | SLOW PRAYER》",
+        "latitude": 37.571852756212,
+        "longitude": 126.986681102308
+      },
+      {
+        "name": "[운현궁] 2026 기획전시 [단청， 칠하다 : 전통에서 오늘을 잇다]",
+        "latitude": 37.57607864675475,
+        "longitude": 126.98708335796199
+      },
+      {
+        "name": "위로가 필요한 우리들 - 이승화 개인전",
+        "latitude": 37.5741966894963,
+        "longitude": 126.984430460968
+      },
+      {
+        "name": "[노화랑]최병철 개인전 [숲은 빛나고 있다.]",
+        "latitude": 37.5748603162364,
+        "longitude": 126.984085733694
+      },
+      {
+        "name": "민경숙 초대 개인전",
+        "latitude": 37.5735831190527,
+        "longitude": 126.985921443202
+      }
+    ],
+    "weather": {
+      "sky": "구름많음",
+      "temperature": 9.0,
+      "precipitationChance": 30
+    }
+  },
+  "보신각": {
+    "areaCode": "POI010",
+    "areaName": "보신각",
+    "observedAt": "2026-12-06T02:15:00+09:00",
+    "congestion": "RELAXED",
+    "populationMin": 2000,
+    "populationMax": 2500,
+    "malePercent": 60.4,
+    "femalePercent": 39.6,
+    "forecasts": [
+      {
+        "time": "2026-12-06T03:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 2000,
+        "populationMax": 2500
+      },
+      {
+        "time": "2026-12-06T04:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 1500,
+        "populationMax": 2000
+      },
+      {
+        "time": "2026-12-06T05:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 1500,
+        "populationMax": 2000
+      },
+      {
+        "time": "2026-12-06T06:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 1000,
+        "populationMax": 1500
+      },
+      {
+        "time": "2026-12-06T07:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 1500,
+        "populationMax": 2000
+      },
+      {
+        "time": "2026-12-06T08:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 2000,
+        "populationMax": 2500
+      },
+      {
+        "time": "2026-12-06T09:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 2500,
+        "populationMax": 3000
+      },
+      {
+        "time": "2026-12-06T10:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 3000,
+        "populationMax": 3500
+      },
+      {
+        "time": "2026-12-06T11:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 4000,
+        "populationMax": 4500
+      },
+      {
+        "time": "2026-12-06T12:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 5000,
+        "populationMax": 5500
+      },
+      {
+        "time": "2026-12-06T13:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 6500,
+        "populationMax": 7000
+      },
+      {
+        "time": "2026-12-06T14:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 7500,
+        "populationMax": 8000
+      }
+    ],
+    "consumptionRatios": [
+      {
+        "ageGroup": 10,
+        "percent": 0.0
+      },
+      {
+        "ageGroup": 20,
+        "percent": 25.7
+      },
+      {
+        "ageGroup": 30,
+        "percent": 51.4
+      },
+      {
+        "ageGroup": 40,
+        "percent": 5.7
+      },
+      {
+        "ageGroup": 50,
+        "percent": 17.1
+      },
+      {
+        "ageGroup": 60,
+        "percent": 0.0
+      }
+    ],
+    "events": [
+      {
+        "name": "[서울역사박물관] 태화관_시간을 잇는 공간",
+        "latitude": 37.57189081127559,
+        "longitude": 126.98338815886143
+      }
+    ],
+    "weather": {
+      "sky": "구름많음",
+      "temperature": 9.0,
+      "precipitationChance": 30
+    }
+  },
+  "종로·청계 관광특구": {
+    "areaCode": "POI006",
+    "areaName": "종로·청계 관광특구",
+    "observedAt": "2026-12-06T02:15:00+09:00",
+    "congestion": "RELAXED",
+    "populationMin": 9500,
+    "populationMax": 10000,
+    "malePercent": 55.3,
+    "femalePercent": 44.7,
+    "forecasts": [
+      {
+        "time": "2026-12-06T03:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 9000,
+        "populationMax": 9500
+      },
+      {
+        "time": "2026-12-06T04:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 8000,
+        "populationMax": 8500
+      },
+      {
+        "time": "2026-12-06T05:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 8000,
+        "populationMax": 8500
+      },
+      {
+        "time": "2026-12-06T06:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 8000,
+        "populationMax": 8500
+      },
+      {
+        "time": "2026-12-06T07:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 8500,
+        "populationMax": 9000
+      },
+      {
+        "time": "2026-12-06T08:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 10000,
+        "populationMax": 12000
+      },
+      {
+        "time": "2026-12-06T09:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 12000,
+        "populationMax": 14000
+      },
+      {
+        "time": "2026-12-06T10:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 14000,
+        "populationMax": 16000
+      },
+      {
+        "time": "2026-12-06T11:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 18000,
+        "populationMax": 20000
+      },
+      {
+        "time": "2026-12-06T12:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 20000,
+        "populationMax": 22000
+      },
+      {
+        "time": "2026-12-06T13:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 24000,
+        "populationMax": 26000
+      },
+      {
+        "time": "2026-12-06T14:00:00+09:00",
+        "congestion": "NORMAL",
+        "populationMin": 26000,
+        "populationMax": 28000
+      }
+    ],
+    "consumptionRatios": [
+      {
+        "ageGroup": 10,
+        "percent": 0.0
+      },
+      {
+        "ageGroup": 20,
+        "percent": 21.7
+      },
+      {
+        "ageGroup": 30,
+        "percent": 78.3
+      },
+      {
+        "ageGroup": 40,
+        "percent": 0.0
+      },
+      {
+        "ageGroup": 50,
+        "percent": 0.0
+      },
+      {
+        "ageGroup": 60,
+        "percent": 0.0
+      }
+    ],
+    "events": [
+      {
+        "name": "2026 해치마당 미디어월 네 번째 전시 [빛으로 살아나는 풍경]",
+        "latitude": 37.5716228232824,
+        "longitude": 126.976787992565
+      }
+    ],
+    "weather": {
+      "sky": "구름많음",
+      "temperature": 9.0,
+      "precipitationChance": 30
+    }
+  },
+  "북촌한옥마을": {
+    "areaCode": "POI066",
+    "areaName": "북촌한옥마을",
+    "observedAt": "2026-12-06T02:15:00+09:00",
+    "congestion": "RELAXED",
+    "populationMin": 3500,
+    "populationMax": 4000,
+    "malePercent": 50.7,
+    "femalePercent": 49.3,
+    "forecasts": [
+      {
+        "time": "2026-12-06T03:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 3500,
+        "populationMax": 4000
+      },
+      {
+        "time": "2026-12-06T04:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 3500,
+        "populationMax": 4000
+      },
+      {
+        "time": "2026-12-06T05:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 3500,
+        "populationMax": 4000
+      },
+      {
+        "time": "2026-12-06T06:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 3500,
+        "populationMax": 4000
+      },
+      {
+        "time": "2026-12-06T07:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 4000,
+        "populationMax": 4500
+      },
+      {
+        "time": "2026-12-06T08:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 4500,
+        "populationMax": 5000
+      },
+      {
+        "time": "2026-12-06T09:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 5500,
+        "populationMax": 6000
+      },
+      {
+        "time": "2026-12-06T10:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 7000,
+        "populationMax": 7500
+      },
+      {
+        "time": "2026-12-06T11:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 8000,
+        "populationMax": 8500
+      },
+      {
+        "time": "2026-12-06T12:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 9500,
+        "populationMax": 10000
+      },
+      {
+        "time": "2026-12-06T13:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 10000,
+        "populationMax": 12000
+      },
+      {
+        "time": "2026-12-06T14:00:00+09:00",
+        "congestion": "NORMAL",
+        "populationMin": 10000,
+        "populationMax": 12000
+      }
+    ],
+    "consumptionRatios": [
+      {
+        "ageGroup": 10,
+        "percent": 0.0
+      },
+      {
+        "ageGroup": 20,
+        "percent": 0.0
+      },
+      {
+        "ageGroup": 30,
+        "percent": 66.7
+      },
+      {
+        "ageGroup": 40,
+        "percent": 0.0
+      },
+      {
+        "ageGroup": 50,
+        "percent": 10.3
+      },
+      {
+        "ageGroup": 60,
+        "percent": 23.1
+      }
+    ],
+    "events": [
+      {
+        "name": "[서울공예박물관] 공예협력전시 [안동별궁， 시간의 겹]",
+        "latitude": 37.5766481740232,
+        "longitude": 126.983533363501
+      },
+      {
+        "name": "[서울공예박물관] 현대공예 기증특별전 [에퀴녹스 : 추분_춘분]",
+        "latitude": 37.5766481740232,
+        "longitude": 126.983533363501
+      },
+      {
+        "name": "[서울공예박물관] 공예동행@쇼윈도 #6. 실루엣 Silhouette",
+        "latitude": 37.5766481740232,
+        "longitude": 126.983533363501
+      },
+      {
+        "name": "[서울공예박물관 어린이박물관] 《나무의 비밀》 - 소목장세미와 만나는 나무공예",
+        "latitude": 37.5766481740232,
+        "longitude": 126.983533363501
+      },
+      {
+        "name": "해요 개인전 [Duologue]",
+        "latitude": 37.5833833879584,
+        "longitude": 126.982999426985
+      },
+      {
+        "name": "이성용 개인전 [화 花 Flower]",
+        "latitude": 37.58003784134938,
+        "longitude": 126.98194008394555
+      },
+      {
+        "name": "그림책의 안쪽: 일본 그림책 작가 3인의 창작 노트",
+        "latitude": 37.5790919031737,
+        "longitude": 126.982040842138
+      }
+    ],
+    "weather": {
+      "sky": "구름많음",
+      "temperature": 9.0,
+      "precipitationChance": 30
+    }
+  },
+  "광화문·덕수궁": {
+    "areaCode": "POI009",
+    "areaName": "광화문·덕수궁",
+    "observedAt": "2026-12-06T02:15:00+09:00",
+    "congestion": "RELAXED",
+    "populationMin": 3000,
+    "populationMax": 3500,
+    "malePercent": 56.5,
+    "femalePercent": 43.5,
+    "forecasts": [
+      {
+        "time": "2026-12-06T03:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 3000,
+        "populationMax": 3500
+      },
+      {
+        "time": "2026-12-06T04:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 2500,
+        "populationMax": 3000
+      },
+      {
+        "time": "2026-12-06T05:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 2500,
+        "populationMax": 3000
+      },
+      {
+        "time": "2026-12-06T06:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 3000,
+        "populationMax": 3500
+      },
+      {
+        "time": "2026-12-06T07:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 5000,
+        "populationMax": 5500
+      },
+      {
+        "time": "2026-12-06T08:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 6500,
+        "populationMax": 7000
+      },
+      {
+        "time": "2026-12-06T09:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 8000,
+        "populationMax": 8500
+      },
+      {
+        "time": "2026-12-06T10:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 10000,
+        "populationMax": 12000
+      },
+      {
+        "time": "2026-12-06T11:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 14000,
+        "populationMax": 16000
+      },
+      {
+        "time": "2026-12-06T12:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 18000,
+        "populationMax": 20000
+      },
+      {
+        "time": "2026-12-06T13:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 20000,
+        "populationMax": 22000
+      },
+      {
+        "time": "2026-12-06T14:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 20000,
+        "populationMax": 22000
+      }
+    ],
+    "consumptionRatios": [
+      {
+        "ageGroup": 10,
+        "percent": 0.0
+      },
+      {
+        "ageGroup": 20,
+        "percent": 0.0
+      },
+      {
+        "ageGroup": 30,
+        "percent": 18.7
+      },
+      {
+        "ageGroup": 40,
+        "percent": 64.0
+      },
+      {
+        "ageGroup": 50,
+        "percent": 0.0
+      },
+      {
+        "ageGroup": 60,
+        "percent": 17.3
+      }
+    ],
+    "events": [
+      {
+        "name": "[서울시] 2026년 서울청년문화패스 신청자 모집",
+        "latitude": 37.56672958991572,
+        "longitude": 126.97860700965403
+      },
+      {
+        "name": "[교보아트스페이스] 동양화에 기운 Hearts Inclined to Ink",
+        "latitude": 37.57098891966223,
+        "longitude": 126.97791812044534
+      },
+      {
+        "name": "[서울도시건축전시관] BIG 기획전 [MATERIALISM]",
+        "latitude": 37.5668837502225,
+        "longitude": 126.976702419575
+      },
+      {
+        "name": "[서울갤러리] 내친구서울관 기획전시 《서울탐험대》",
+        "latitude": 37.566370776634,
+        "longitude": 126.977918351844
+      },
+      {
+        "name": "서울， 소원을 남겨봐 [Seoul XR Festival]",
+        "latitude": 37.5718478584908,
+        "longitude": 126.976168275947
+      },
+      {
+        "name": "2026 아뜰리에 광화 네 번째 전시 [스미는 빛]",
+        "latitude": 37.57260128068914,
+        "longitude": 126.97577534746529
+      },
+      {
+        "name": "2026 해치마당 미디어월 네 번째 전시 [빛으로 살아나는 풍경]",
+        "latitude": 37.5716228232824,
+        "longitude": 126.976787992565
+      }
+    ],
+    "weather": {
+      "sky": "구름많음",
+      "temperature": 9.0,
+      "precipitationChance": 30
+    }
+  },
+  "혜화역": {
+    "areaCode": "POI054",
+    "areaName": "혜화역",
+    "observedAt": "2026-12-06T02:20:00+09:00",
+    "congestion": "RELAXED",
+    "populationMin": 8500,
+    "populationMax": 9000,
+    "malePercent": 48.2,
+    "femalePercent": 51.8,
+    "forecasts": [
+      {
+        "time": "2026-12-06T03:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 8000,
+        "populationMax": 8500
+      },
+      {
+        "time": "2026-12-06T04:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 8000,
+        "populationMax": 8500
+      },
+      {
+        "time": "2026-12-06T05:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 7500,
+        "populationMax": 8000
+      },
+      {
+        "time": "2026-12-06T06:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 8000,
+        "populationMax": 8500
+      },
+      {
+        "time": "2026-12-06T07:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 8000,
+        "populationMax": 8500
+      },
+      {
+        "time": "2026-12-06T08:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 7500,
+        "populationMax": 8000
+      },
+      {
+        "time": "2026-12-06T09:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 8000,
+        "populationMax": 8500
+      },
+      {
+        "time": "2026-12-06T10:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 9000,
+        "populationMax": 9500
+      },
+      {
+        "time": "2026-12-06T11:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 10000,
+        "populationMax": 12000
+      },
+      {
+        "time": "2026-12-06T12:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 12000,
+        "populationMax": 14000
+      },
+      {
+        "time": "2026-12-06T13:00:00+09:00",
+        "congestion": "NORMAL",
+        "populationMin": 14000,
+        "populationMax": 16000
+      },
+      {
+        "time": "2026-12-06T14:00:00+09:00",
+        "congestion": "SLIGHTLY_CROWDED",
+        "populationMin": 18000,
+        "populationMax": 20000
+      }
+    ],
+    "consumptionRatios": [
+      {
+        "ageGroup": 10,
+        "percent": 0.0
+      },
+      {
+        "ageGroup": 20,
+        "percent": 56.0
+      },
+      {
+        "ageGroup": 30,
+        "percent": 16.0
+      },
+      {
+        "ageGroup": 40,
+        "percent": 0.0
+      },
+      {
+        "ageGroup": 50,
+        "percent": 28.0
+      },
+      {
+        "ageGroup": 60,
+        "percent": 0.0
+      }
+    ],
+    "events": [
+      {
+        "name": "대학로1등 판타지코믹연극 [타임]",
+        "latitude": 37.5809723294107,
+        "longitude": 127.003528025078
+      },
+      {
+        "name": "[서울문화재단] 2026 서울문화예술교육 프로그램 [모아， 담아] 2차",
+        "latitude": 37.5836990003446,
+        "longitude": 127.00371665858
+      },
+      {
+        "name": "[쿼드， 연극의 질문들] 화염",
+        "latitude": 37.5836990003446,
+        "longitude": 127.00371665858
+      },
+      {
+        "name": "[청소년극 단막극 연작] 동물X사람X공룡",
+        "latitude": 37.5820571199944,
+        "longitude": 127.00371635053
+      }
+    ],
+    "weather": {
+      "sky": "구름많음",
+      "temperature": 8.7,
+      "precipitationChance": 30
+    }
+  },
+  "창덕궁·종묘": {
+    "areaCode": "POI012",
+    "areaName": "창덕궁·종묘",
+    "observedAt": "2026-12-06T02:20:00+09:00",
+    "congestion": "RELAXED",
+    "populationMin": 3500,
+    "populationMax": 4000,
+    "malePercent": 55.0,
+    "femalePercent": 45.0,
+    "forecasts": [
+      {
+        "time": "2026-12-06T03:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 3500,
+        "populationMax": 4000
+      },
+      {
+        "time": "2026-12-06T04:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 3000,
+        "populationMax": 3500
+      },
+      {
+        "time": "2026-12-06T05:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 3000,
+        "populationMax": 3500
+      },
+      {
+        "time": "2026-12-06T06:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 3000,
+        "populationMax": 3500
+      },
+      {
+        "time": "2026-12-06T07:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 3500,
+        "populationMax": 4000
+      },
+      {
+        "time": "2026-12-06T08:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 3500,
+        "populationMax": 4000
+      },
+      {
+        "time": "2026-12-06T09:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 4000,
+        "populationMax": 4500
+      },
+      {
+        "time": "2026-12-06T10:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 5000,
+        "populationMax": 5500
+      },
+      {
+        "time": "2026-12-06T11:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 6000,
+        "populationMax": 6500
+      },
+      {
+        "time": "2026-12-06T12:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 7000,
+        "populationMax": 7500
+      },
+      {
+        "time": "2026-12-06T13:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 7500,
+        "populationMax": 8000
+      },
+      {
+        "time": "2026-12-06T14:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 8000,
+        "populationMax": 8500
+      }
+    ],
+    "consumptionRatios": [],
+    "events": [
+      {
+        "name": "[서울무형유산교육전시장] 2026년 2차 일반교육 모집안내(18주)",
+        "latitude": 37.5769351431409,
+        "longitude": 126.991104508988
+      }
+    ],
+    "weather": {
+      "sky": "구름많음",
+      "temperature": 8.7,
+      "precipitationChance": 30
+    }
+  },
+  "동대문역": {
+    "areaCode": "POI024",
+    "areaName": "동대문역",
+    "observedAt": "2026-12-06T02:20:00+09:00",
+    "congestion": "RELAXED",
+    "populationMin": 1000,
+    "populationMax": 1500,
+    "malePercent": 59.1,
+    "femalePercent": 40.9,
+    "forecasts": [
+      {
+        "time": "2026-12-06T03:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 1000,
+        "populationMax": 1500
+      },
+      {
+        "time": "2026-12-06T04:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 1000,
+        "populationMax": 1500
+      },
+      {
+        "time": "2026-12-06T05:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 1000,
+        "populationMax": 1500
+      },
+      {
+        "time": "2026-12-06T06:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 1000,
+        "populationMax": 1500
+      },
+      {
+        "time": "2026-12-06T07:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 1500,
+        "populationMax": 2000
+      },
+      {
+        "time": "2026-12-06T08:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 2000,
+        "populationMax": 2500
+      },
+      {
+        "time": "2026-12-06T09:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 3000,
+        "populationMax": 3500
+      },
+      {
+        "time": "2026-12-06T10:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 3500,
+        "populationMax": 4000
+      },
+      {
+        "time": "2026-12-06T11:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 4500,
+        "populationMax": 5000
+      },
+      {
+        "time": "2026-12-06T12:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 5000,
+        "populationMax": 5500
+      },
+      {
+        "time": "2026-12-06T13:00:00+09:00",
+        "congestion": "NORMAL",
+        "populationMin": 6500,
+        "populationMax": 7000
+      },
+      {
+        "time": "2026-12-06T14:00:00+09:00",
+        "congestion": "NORMAL",
+        "populationMin": 6000,
+        "populationMax": 6500
+      }
+    ],
+    "consumptionRatios": [
+      {
+        "ageGroup": 10,
+        "percent": 0.0
+      },
+      {
+        "ageGroup": 20,
+        "percent": 10.5
+      },
+      {
+        "ageGroup": 30,
+        "percent": 10.5
+      },
+      {
+        "ageGroup": 40,
+        "percent": 10.5
+      },
+      {
+        "ageGroup": 50,
+        "percent": 68.4
+      },
+      {
+        "ageGroup": 60,
+        "percent": 0.0
+      }
+    ],
+    "events": [],
+    "weather": {
+      "sky": "구름많음",
+      "temperature": 8.7,
+      "precipitationChance": 30
+    }
+  },
+  "송현녹지광장": {
+    "areaCode": "POI129",
+    "areaName": "송현녹지광장",
+    "observedAt": "2026-12-06T02:20:00+09:00",
+    "congestion": "RELAXED",
+    "populationMin": 1500,
+    "populationMax": 2000,
+    "malePercent": 49.5,
+    "femalePercent": 50.5,
+    "forecasts": [
+      {
+        "time": "2026-12-06T03:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 1500,
+        "populationMax": 2000
+      },
+      {
+        "time": "2026-12-06T04:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 1500,
+        "populationMax": 2000
+      },
+      {
+        "time": "2026-12-06T05:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 1500,
+        "populationMax": 2000
+      },
+      {
+        "time": "2026-12-06T06:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 1500,
+        "populationMax": 2000
+      },
+      {
+        "time": "2026-12-06T07:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 1500,
+        "populationMax": 2000
+      },
+      {
+        "time": "2026-12-06T08:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 1500,
+        "populationMax": 2000
+      },
+      {
+        "time": "2026-12-06T09:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 2000,
+        "populationMax": 2500
+      },
+      {
+        "time": "2026-12-06T10:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 2500,
+        "populationMax": 3000
+      },
+      {
+        "time": "2026-12-06T11:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 3000,
+        "populationMax": 3500
+      },
+      {
+        "time": "2026-12-06T12:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 3500,
+        "populationMax": 4000
+      },
+      {
+        "time": "2026-12-06T13:00:00+09:00",
+        "congestion": "RELAXED",
+        "populationMin": 4000,
+        "populationMax": 4500
+      },
+      {
+        "time": "2026-12-06T14:00:00+09:00",
+        "congestion": "NORMAL",
+        "populationMin": 4500,
+        "populationMax": 5000
+      }
+    ],
+    "consumptionRatios": [],
+    "events": [
+      {
+        "name": "[서울공예박물관] 공예협력전시 [안동별궁， 시간의 겹]",
+        "latitude": 37.5766481740232,
+        "longitude": 126.983533363501
+      },
+      {
+        "name": "[서울공예박물관] 현대공예 기증특별전 [에퀴녹스 : 추분_춘분]",
+        "latitude": 37.5766481740232,
+        "longitude": 126.983533363501
+      },
+      {
+        "name": "[서울공예박물관] 공예동행@쇼윈도 #6. 실루엣 Silhouette",
+        "latitude": 37.5766481740232,
+        "longitude": 126.983533363501
+      },
+      {
+        "name": "[서울공예박물관 어린이박물관] 《나무의 비밀》 - 소목장세미와 만나는 나무공예",
+        "latitude": 37.5766481740232,
+        "longitude": 126.983533363501
+      },
+      {
+        "name": "그림책의 안쪽: 일본 그림책 작가 3인의 창작 노트",
+        "latitude": 37.5790919031737,
+        "longitude": 126.982040842138
+      }
+    ],
+    "weather": {
+      "sky": "구름많음",
+      "temperature": 8.7,
+      "precipitationChance": 30
+    }
+  }
+}

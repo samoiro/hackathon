@@ -29,7 +29,8 @@ import {
 } from '@/lib/onboarding/draft'
 import type { SalesType } from '@/types/onboarding'
 import type { InterestItems } from '@/types/search'
-import { industries, recommendedItems } from '@/lib/api/generated'
+import { industries, ping, recommendedItems } from '@/lib/api/generated'
+import { DEMOS } from '@/lib/demo/demo'
 import {
   nearbyEventRadiusKm,
   readExcludedCards,
@@ -90,6 +91,13 @@ export default function OnboardingPage() {
   const [items, setItems] = useState<InterestItems>(
     draft?.items ?? { raw: [], sub: [] },
   )
+  // 서버를 내려 두었거나 깨어나는 중이면 예시 화면으로 안내한다
+  const server = useQuery({
+    queryKey: ['ping'],
+    retry: false,
+    queryFn: async ({ signal }) =>
+      (await ping({ signal, throwOnError: true })).data,
+  })
   const catalog = useQuery({
     queryKey: ['industries'],
     retry: false,
@@ -220,6 +228,30 @@ export default function OnboardingPage() {
       <p className="mt-1 text-muted">
         가게와 업종만 알려주시면 바로 시작할 수 있어요.
       </p>
+      {server.isError && (
+        <Alert
+          className="mt-4"
+          type="info"
+          showIcon
+          title="지금은 분석 서버에 연결할 수 없어요"
+          description={
+            <>
+              데모 서버를 내려 두었거나 깨어나는 중이에요. 저장해 둔 예시로
+              대시보드를 둘러볼 수 있어요.
+              <div className="mt-3 flex flex-wrap gap-2">
+                {DEMOS.map((demo) => (
+                  <Button
+                    key={demo.id}
+                    onClick={() => navigate(`/dashboard?id=${demo.id}`)}
+                  >
+                    예시 보기 · {demo.label}
+                  </Button>
+                ))}
+              </div>
+            </>
+          }
+        />
+      )}
       {lastBriefing && (
         <Link
           to={`/dashboard?id=${encodeURIComponent(lastBriefing)}`}
