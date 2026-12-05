@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Alert, App, Button, Card, Spin } from 'antd'
+import dayjs from 'dayjs'
 import { LuChevronDown, LuPencil, LuRefreshCw, LuStore } from 'react-icons/lu'
 import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
@@ -23,6 +24,7 @@ import {
 import type { AnalysisRequest, SuggestionResponse } from '@/lib/api/generated'
 import { searchAddresses } from '@/lib/kakao/maps'
 import { readLastBriefing } from '@/lib/dashboard/todos'
+import { DEMOS } from '@/lib/demo/demo'
 import { loadOnboardingDraft } from '@/lib/onboarding/draft'
 import type { InterestItems } from '@/types/search'
 import type { TodoTag } from '@/types/todo'
@@ -40,6 +42,7 @@ export default function DashboardPage() {
   const navigate = useNavigate()
   const client = useQueryClient()
   const id = params.get('id') ?? readLastBriefing()
+  const demo = DEMOS.some((item) => item.id === id)
   const query = useAnalysis(id, true)
   const analysis = query.data
   const briefing = analysis?.briefing
@@ -78,6 +81,12 @@ export default function DashboardPage() {
 
   // 같은 가게 정보로 오늘 기준 분석을 새로 만든다 (품목 수정·갱신 버튼이 함께 쓴다)
   function restart(items: InterestItems) {
+    if (demo) {
+      notification.info({
+        title: '예시 화면에서는 새로 분석할 수 없어요.',
+      })
+      return
+    }
     if (!store || !address || start.isPending) return
     start.mutate(
       {
@@ -158,6 +167,14 @@ export default function DashboardPage() {
         )
       }
     >
+      {demo && analysis && store && (
+        <Alert
+          type="info"
+          showIcon
+          title="예시 화면이에요"
+          description={`${dayjs(analysis.baseTime).format('YYYY년 M월 D일')} ${store.name} 기준으로 저장해 둔 결과예요. 지금은 데모 서버를 내려 두어 새로 분석할 수 없어요.`}
+        />
+      )}
       {store && (
         <ResponsiveDialog
           open={storeSheetOpen}
@@ -183,18 +200,20 @@ export default function DashboardPage() {
             >
               가게 정보 수정
             </Button>
-            <Button
-              block
-              icon={<LuRefreshCw aria-hidden />}
-              loading={start.isPending}
-              disabled={!address}
-              onClick={() => {
-                setStoreSheetOpen(false)
-                restart({ raw: store.ingredients, sub: store.supplies })
-              }}
-            >
-              오늘 기준으로 다시 받기
-            </Button>
+            {!demo && (
+              <Button
+                block
+                icon={<LuRefreshCw aria-hidden />}
+                loading={start.isPending}
+                disabled={!address}
+                onClick={() => {
+                  setStoreSheetOpen(false)
+                  restart({ raw: store.ingredients, sub: store.supplies })
+                }}
+              >
+                오늘 기준으로 다시 받기
+              </Button>
+            )}
           </div>
         </ResponsiveDialog>
       )}
@@ -220,7 +239,7 @@ export default function DashboardPage() {
             briefing={briefing}
             // 매일 아침 다시 누르는 버튼: 지금 가게 정보·품목으로 오늘 기준 브리핑을 새로 받는다
             refresh={
-              store
+              store && !demo
                 ? {
                     onClick: () =>
                       restart({ raw: store.ingredients, sub: store.supplies }),

@@ -26,6 +26,7 @@ npm run dev
 - `src/app/router/`: `/`, `*`(404) 경로
 - `src/lib/query/queryClient.ts`: 공통 QueryClient (라이브러리 기본 정책)
 - `src/lib/api/client.ts`: 공통 Axios 인스턴스
+- `src/lib/demo/`: 예시 화면. `/dashboard?id=demo-gukbap`(이문설농탕), `/dashboard?id=demo-cafe`(학림다방)는 서버 대신 저장해 둔 응답(2026.12.6)을 보여줍니다. 서버에 연결할 수 없으면 첫 화면에서 안내합니다.
 - `src/pages/`: 최소 시작 화면과 404 화면
 - `src/styles/index.css`: Tailwind v4 진입점과 전역 스타일
 
