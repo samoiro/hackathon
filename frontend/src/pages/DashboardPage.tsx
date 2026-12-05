@@ -171,8 +171,8 @@ export default function DashboardPage() {
         <Alert
           type="info"
           showIcon
-          title="예시 화면이에요"
-          description={`${dayjs(analysis.baseTime).format('YYYY년 M월 D일')} ${store.name} 기준으로 저장해 둔 결과예요. 지금은 데모 서버를 내려 두어 새로 분석할 수 없어요.`}
+          // 대시보드 위를 덜 가리게 한 줄로 둔다
+          title={`예시 화면이에요. ${dayjs(analysis.baseTime).format('M월 D일')} ${store.name} 기준 결과라 새로 분석할 수는 없어요.`}
         />
       )}
       {store && (
