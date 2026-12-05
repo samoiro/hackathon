@@ -104,6 +104,9 @@ export default function OnboardingPage() {
     queryFn: async ({ signal }) =>
       (await industries({ signal, throwOnError: true })).data,
   })
+  // 실패한 조회는 다시 받는 동안(창으로 돌아올 때 등) pending으로 돌아가 오류가 지워진다. 한 번 실패했으면 성공할 때까지 연결 안 됨으로 본다
+  const serverDown = server.errorUpdateCount > 0 && !server.isSuccess
+  const catalogDown = catalog.errorUpdateCount > 0 && !catalog.isSuccess
   const recommendations = useQuery({
     queryKey: ['industry-recommendations', industryId],
     enabled: industryId !== undefined,
@@ -121,7 +124,7 @@ export default function OnboardingPage() {
   })
   const start = useStartAnalysis()
   // 서버가 내려가 있을 때 예시 가게 값이 그대로면 브리핑 받기는 저장해 둔 예시로 간다
-  const demo = server.isError
+  const demo = serverDown
     ? DEMOS.find(
         ({ store, industry }) =>
           store.name === location?.name &&
@@ -257,7 +260,7 @@ export default function OnboardingPage() {
       <p className="mt-1 text-muted">
         가게와 업종만 알려주시면 바로 시작할 수 있어요.
       </p>
-      {server.isError && (
+      {serverDown && (
         <Alert
           className="mt-4"
           type="info"
@@ -355,7 +358,7 @@ export default function OnboardingPage() {
                 ref={industrySelect}
                 aria-labelledby="category-heading"
                 aria-describedby={
-                  catalog.isError
+                  catalogDown
                     ? 'category-offline'
                     : industryMissing
                       ? 'category-error'
@@ -363,7 +366,7 @@ export default function OnboardingPage() {
                 }
                 className="mt-4 w-full"
                 // 서버에 연결되지 않으면 목록이 없어 고를 수 없다. 목록에 없는 저장 값(id)은 칸을 비워 보인다
-                disabled={catalog.isError}
+                disabled={catalogDown}
                 value={
                   industryOptions?.some(({ value }) => value === industryId)
                     ? industryId
@@ -375,13 +378,11 @@ export default function OnboardingPage() {
                 }}
                 options={industryOptions}
                 showSearch={{ optionFilterProp: 'label' }}
-                loading={catalog.isPending}
-                status={
-                  industryMissing && !catalog.isError ? 'error' : undefined
-                }
+                loading={catalog.isPending && !catalogDown}
+                status={industryMissing && !catalogDown ? 'error' : undefined}
                 notFoundContent="검색 결과가 없어요."
                 placeholder={
-                  catalog.isError
+                  catalogDown
                     ? '서버에 연결되지 않아 고를 수 없어요'
                     : '업종을 골라 주세요'
                 }
@@ -393,7 +394,7 @@ export default function OnboardingPage() {
                   바꿔 주세요.
                 </p>
               )}
-              {industryMissing && !catalog.isError && (
+              {industryMissing && !catalogDown && (
                 <p
                   id="category-error"
                   className="mt-2 text-caption font-semibold text-danger"
@@ -401,7 +402,7 @@ export default function OnboardingPage() {
                   업종을 골라 주세요. 이름 일부만 입력해도 찾을 수 있어요.
                 </p>
               )}
-              {catalog.isError && (
+              {catalogDown && (
                 <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2">
                   <p id="category-offline" className="text-caption text-muted">
                     분석 서버에 연결되지 않아 업종 목록을 불러오지 못했어요.
@@ -418,7 +419,7 @@ export default function OnboardingPage() {
                 </div>
               )}
               {/* 미리 골랐다는 안내가 있으면 일반 안내는 겹치지 않게 뺀다 */}
-              {!industryAuto && !catalog.isError && (
+              {!industryAuto && !catalogDown && (
                 <p className="mt-2 text-caption text-muted">
                   업종에 맞는 기능만 골라 보여드려요.
                 </p>
@@ -462,13 +463,15 @@ export default function OnboardingPage() {
                 </Button>
               </div>
 
-              {industryId !== undefined && recommendations.isPending && (
-                <p className="mt-4 text-caption text-muted" role="status">
-                  추천 품목을 찾고 있어요.
-                </p>
-              )}
+              {industryId !== undefined &&
+                recommendations.isPending &&
+                !serverDown && (
+                  <p className="mt-4 text-caption text-muted" role="status">
+                    추천 품목을 찾고 있어요.
+                  </p>
+                )}
               {/* 서버가 내려가 있으면 다시 불러와도 실패하니 버튼을 숨긴다 */}
-              {recommendations.isError && !server.isError && (
+              {recommendations.isError && !serverDown && (
                 <Button
                   size="small"
                   className="mt-4"
@@ -607,7 +610,7 @@ export default function OnboardingPage() {
           title={
             isAxiosError(start.error) && start.error.response?.status === 422
               ? '서울 안에 있는 가게 주소를 골라 주세요.'
-              : server.isError
+              : serverDown
                 ? '분석 서버에 연결할 수 없어 시작하지 못했어요. 위의 예시 가게를 골라 채워 보세요.'
                 : '분석을 시작하지 못했어요. 입력 내용을 확인하고 다시 시도해 주세요.'
           }
