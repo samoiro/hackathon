@@ -120,7 +120,22 @@ export default function OnboardingPage() {
     },
   })
   const start = useStartAnalysis()
+  // 서버가 내려가 있을 때 예시 가게 값이 그대로면 브리핑 받기는 저장해 둔 예시로 간다
+  const demo = server.isError
+    ? DEMOS.find(
+        ({ store, industry }) =>
+          store.name === location?.name &&
+          store.address.road === location.address.road &&
+          industry.id === industryId,
+      )
+    : undefined
   const industry = catalog.data?.find(({ id }) => id === industryId)
+  const industryOptions =
+    catalog.data?.map(({ id, name, category }) => ({
+      value: id,
+      label: `${category} · ${name}`,
+    })) ??
+    (demo && [{ value: demo.industry.id, label: demo.industry.label }])
   const ready = Boolean(location && industryId !== undefined)
   const suggested = recommendations.data
   const recommendationsAdded = Boolean(
@@ -135,16 +150,20 @@ export default function OnboardingPage() {
       )),
   )
 
-  // 입력할 때마다 저장한다
+  // 입력할 때마다 저장한다. 예시 값은 저장하지 않아 다시 오면 사장님이 넣던 값이 그대로 있다
   useEffect(() => {
-    saveOnboardingDraft({ location, industryId, salesType, items })
-  }, [location, industryId, salesType, items])
+    if (!demo) saveOnboardingDraft({ location, industryId, salesType, items })
+  }, [demo, location, industryId, salesType, items])
 
   const locationMissing = showErrors && !location
   const industryMissing = showErrors && industryId === undefined
 
   function submit() {
     if (start.isPending) return
+    if (demo) {
+      navigate(`/briefing?id=${demo.id}`)
+      return
+    }
     if (!location || industryId === undefined) {
       setShowErrors(true)
       if (!location) locationButton.current?.focus()
@@ -177,6 +196,16 @@ export default function OnboardingPage() {
     if (items.raw.length + items.sub.length === 0) addRecommendations(false)
   }
 
+  function fillDemo(next: (typeof DEMOS)[number]) {
+    setLocation(next.store)
+    setIndustryId(next.industry.id)
+    setIndustryAuto(false)
+    setFilledFor(next.industry.id)
+    setSalesType(next.salesType)
+    setItems(next.items)
+    setShowErrors(false)
+  }
+
   function addRecommendations(openPanel = true) {
     if (!suggested) return
     setItems((current) => ({
@@ -202,7 +231,7 @@ export default function OnboardingPage() {
   const summary = [
     ['가게 이름', location?.name ?? '아직 입력하지 않았어요'],
     ['위치', location?.address.road ?? '아직 고르지 않았어요'],
-    ['업종', industry?.name ?? '아직 고르지 않았어요'],
+    ['업종', industry?.name ?? demo?.industry.name ?? '아직 고르지 않았어요'],
     ...(moreOpen || salesType || items.raw.length || items.sub.length
       ? [
           ['운영 형태', salesLabel ?? '없음'],
@@ -233,22 +262,26 @@ export default function OnboardingPage() {
           className="mt-4"
           type="info"
           showIcon
-          title="지금은 분석 서버에 연결할 수 없어요"
-          description={
-            <>
-              데모 서버를 내려 두었거나 깨어나는 중이에요. 저장해 둔 예시로
-              대시보드를 둘러볼 수 있어요.
-              <div className="mt-3 flex flex-wrap gap-2">
-                {DEMOS.map((demo) => (
+          title={
+            <span className="flex flex-wrap items-center gap-x-3 gap-y-2">
+              <span role="status">
+                {demo
+                  ? `${demo.store.name} 예시를 채워 뒀어요. 이번 주 브리핑 받기를 눌러 보세요.`
+                  : '지금은 분석 서버에 연결할 수 없어요. 예시 가게를 골라 채워 볼 수 있어요.'}
+              </span>
+              <span className="flex flex-wrap gap-2">
+                {DEMOS.map((item) => (
                   <Button
-                    key={demo.id}
-                    onClick={() => navigate(`/dashboard?id=${demo.id}`)}
+                    key={item.id}
+                    size="small"
+                    aria-pressed={demo?.id === item.id}
+                    onClick={() => fillDemo(item)}
                   >
-                    예시 보기 · {demo.label}
+                    {item.label} 예시
                   </Button>
                 ))}
-              </div>
-            </>
+              </span>
+            </span>
           }
         />
       )}
@@ -322,29 +355,36 @@ export default function OnboardingPage() {
                 ref={industrySelect}
                 aria-labelledby="category-heading"
                 aria-describedby={
-                  industryMissing ? 'category-error' : undefined
+                  catalog.isError
+                    ? 'category-offline'
+                    : industryMissing
+                      ? 'category-error'
+                      : undefined
                 }
                 className="mt-4 w-full"
-                value={industryId}
+                // 서버에 연결되지 않으면 목록이 없어 고를 수 없다. 목록에 없는 저장 값(id)은 칸을 비워 보인다
+                disabled={catalog.isError}
+                value={
+                  industryOptions?.some(({ value }) => value === industryId)
+                    ? industryId
+                    : undefined
+                }
                 onChange={(id) => {
                   setIndustryId(id)
                   setIndustryAuto(false)
                 }}
-                options={catalog.data?.map(({ id, name, category }) => ({
-                  value: id,
-                  label: `${category} · ${name}`,
-                }))}
+                options={industryOptions}
                 showSearch={{ optionFilterProp: 'label' }}
                 loading={catalog.isPending}
                 status={
-                  catalog.isError || industryMissing ? 'error' : undefined
+                  industryMissing && !catalog.isError ? 'error' : undefined
                 }
-                notFoundContent={
+                notFoundContent="검색 결과가 없어요."
+                placeholder={
                   catalog.isError
-                    ? '업종을 불러오지 못했어요.'
-                    : '검색 결과가 없어요.'
+                    ? '서버에 연결되지 않아 고를 수 없어요'
+                    : '업종을 골라 주세요'
                 }
-                placeholder="업종을 골라 주세요"
                 prefix={<LuSearch aria-hidden />}
               />
               {industryAuto && industry && (
@@ -353,7 +393,7 @@ export default function OnboardingPage() {
                   바꿔 주세요.
                 </p>
               )}
-              {industryMissing && (
+              {industryMissing && !catalog.isError && (
                 <p
                   id="category-error"
                   className="mt-2 text-caption font-semibold text-danger"
@@ -362,16 +402,23 @@ export default function OnboardingPage() {
                 </p>
               )}
               {catalog.isError && (
-                <Button
-                  size="small"
-                  className="mt-2"
-                  onClick={() => void catalog.refetch()}
-                >
-                  업종 다시 불러오기
-                </Button>
+                <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <p id="category-offline" className="text-caption text-muted">
+                    분석 서버에 연결되지 않아 업종 목록을 불러오지 못했어요.
+                  </p>
+                  <Button
+                    size="small"
+                    onClick={() => {
+                      void catalog.refetch()
+                      void server.refetch()
+                    }}
+                  >
+                    다시 연결하기
+                  </Button>
+                </div>
               )}
               {/* 미리 골랐다는 안내가 있으면 일반 안내는 겹치지 않게 뺀다 */}
-              {!industryAuto && (
+              {!industryAuto && !catalog.isError && (
                 <p className="mt-2 text-caption text-muted">
                   업종에 맞는 기능만 골라 보여드려요.
                 </p>
@@ -420,7 +467,8 @@ export default function OnboardingPage() {
                   추천 품목을 찾고 있어요.
                 </p>
               )}
-              {recommendations.isError && (
+              {/* 서버가 내려가 있으면 다시 불러와도 실패하니 버튼을 숨긴다 */}
+              {recommendations.isError && !server.isError && (
                 <Button
                   size="small"
                   className="mt-4"
@@ -559,7 +607,9 @@ export default function OnboardingPage() {
           title={
             isAxiosError(start.error) && start.error.response?.status === 422
               ? '서울 안에 있는 가게 주소를 골라 주세요.'
-              : '분석을 시작하지 못했어요. 입력 내용을 확인하고 다시 시도해 주세요.'
+              : server.isError
+                ? '분석 서버에 연결할 수 없어 시작하지 못했어요. 위의 예시 가게를 골라 채워 보세요.'
+                : '분석을 시작하지 못했어요. 입력 내용을 확인하고 다시 시도해 주세요.'
           }
         />
       )}

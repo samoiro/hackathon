@@ -9,20 +9,72 @@ import areasCafe from '@/lib/demo/data/areas-cafe.json'
 import areasGukbap from '@/lib/demo/data/areas-gukbap.json'
 import cityData from '@/lib/demo/data/city-data.json'
 import supportPrograms from '@/lib/demo/data/support-programs.json'
-import { demoId } from '@/lib/demo/demo'
+import { DEMOS, demoId } from '@/lib/demo/demo'
 
 // 로컬 서버에서 각 가게 분석을 열었을 때의 실제 응답을 그대로 저장했다(가까운 장소는 5곳만)
-const DATA: Record<string, { analysis: unknown; areas: unknown }> = {
-  'demo-gukbap': { analysis: analysisGukbap, areas: areasGukbap },
-  'demo-cafe': { analysis: analysisCafe, areas: areasCafe },
-}
+const DATA: Record<string, { analysis: typeof analysisCafe; areas: unknown }> =
+  {
+    'demo-gukbap': { analysis: analysisGukbap, areas: areasGukbap },
+    'demo-cafe': { analysis: analysisCafe, areas: areasCafe },
+  }
+// 가게 정보 화면에 채우는 예시 값(DEMOS)이 저장한 분석의 가게 정보와 같은지 개발 중에 확인한다
+if (import.meta.env.DEV)
+  for (const demo of DEMOS) {
+    const { store } = DATA[demo.id].analysis
+    console.assert(
+      JSON.stringify([
+        store.name,
+        store.roadAddress,
+        store.industry.id,
+        `${store.industry.category} · ${store.industry.name}`,
+        store.operationType,
+        store.ingredients,
+        store.supplies,
+      ]) ===
+        JSON.stringify([
+          demo.store.name,
+          demo.store.address.road,
+          demo.industry.id,
+          demo.industry.label,
+          demo.salesType,
+          demo.items.raw,
+          demo.items.sub,
+        ]),
+      `예시 값(DEMOS)이 저장한 분석과 달라요: ${demo.id}`,
+    )
+  }
 const cityDataByArea: Record<string, unknown> = cityData
 const CITY_DATA = '/api/seoul/city-data/'
+
+// 분석 진행 화면에서는 단계가 하나씩 끝나는 것처럼 보여준다(실제 분석은 30초~1분, 예시는 약 5초)
+const STEP_MS = 1200
+const started = new Map<string, number>()
+
+function progress(id: string, analysis: typeof analysisCafe) {
+  if (location.pathname !== '/briefing') return analysis
+  const start = started.get(id) ?? Date.now()
+  started.set(id, start)
+  const done = Math.floor((Date.now() - start) / STEP_MS)
+  if (done >= analysis.steps.length) {
+    started.delete(id)
+    return analysis
+  }
+  return {
+    ...analysis,
+    status: 'RUNNING',
+    briefing: null,
+    steps: analysis.steps.map((step, index) => ({
+      ...step,
+      status: index < done ? 'DONE' : index === done ? 'RUNNING' : 'WAITING',
+    })),
+  }
+}
 
 function find(id: string, method: string, path: string): unknown {
   const data = DATA[id]
   if (!data) return undefined
-  if (method === 'get' && path === `/api/analysis/${id}`) return data.analysis
+  if (method === 'get' && path === `/api/analysis/${id}`)
+    return progress(id, data.analysis)
   if (method === 'get' && path === '/api/areas') return data.areas
   if (method === 'get' && path === '/api/support-programs')
     return supportPrograms
