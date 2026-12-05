@@ -1,6 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Alert, App, Button, Card, Spin } from 'antd'
-import dayjs from 'dayjs'
 import { LuChevronDown, LuPencil, LuRefreshCw, LuStore } from 'react-icons/lu'
 import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
@@ -167,12 +166,12 @@ export default function DashboardPage() {
         )
       }
     >
-      {demo && analysis && store && (
+      {demo && store && (
         <Alert
           type="info"
           showIcon
-          // 대시보드 위를 덜 가리게 한 줄로 둔다
-          title={`예시 화면이에요. ${dayjs(analysis.baseTime).format('M월 D일')} ${store.name} 기준 결과라 새로 분석할 수는 없어요.`}
+          // 기준 시각은 바로 아래 히어로에 있고, 새로 분석할 수 없다는 안내는 가게 정보 수정을 누를 때 보여준다
+          title={`예시 화면이에요. 저장해 둔 ${store.name} 분석 결과를 보여드려요.`}
         />
       )}
       {store && (
