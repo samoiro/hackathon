@@ -115,7 +115,8 @@ export default function TodayChecklistBar({
   }
 
   return (
-    <div className="sticky bottom-0 -mx-4 flex items-center gap-4 border-t border-divider bg-surface px-4 py-3">
+    // 섹션 탭(sticky, z-[5])이 지나갈 때 위로 겹치지 않게 PC 막대와 같은 z-10을 준다
+    <div className="sticky bottom-0 z-10 -mx-4 flex items-center gap-4 border-t border-divider bg-surface px-4 py-3">
       {summary}
       <Button
         type="primary"
