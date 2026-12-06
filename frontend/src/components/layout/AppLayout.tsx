@@ -1,5 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react'
-import { LuClock3, LuDatabase, LuType } from 'react-icons/lu'
+import { LuClock3, LuDatabase, LuType, LuUsers } from 'react-icons/lu'
 import { useLocation, useNavigationType } from 'react-router'
 import AppHeader from '@/components/layout/AppHeader'
 
@@ -74,6 +74,11 @@ export default function AppLayout({
           </div>
           {/* 전기안전체·서울시 데이터는 공공누리 1유형이라 출처 표시가 이용 조건이다 */}
           <dl className="mt-4 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 border-t border-divider pt-4">
+            <dt className="flex items-center gap-2 font-semibold">
+              <LuUsers aria-hidden />팀
+            </dt>
+            {/* 팀장을 앞에 두고 나머지는 가나다순 */}
+            <dd>서정민(팀장) · 강민지 · 김우중 · 김채홍 · 황정후</dd>
             <dt className="flex items-center gap-2 font-semibold">
               <LuDatabase aria-hidden />
               데이터
